@@ -78,7 +78,7 @@ function CheckoutPage() {
       date: now.toISOString().slice(0, 10),
       status: "paid",
       member: form.name,
-      username: user?.username || "guest",
+      username: user?.email || "guest",
       phone: form.phone,
       payMethod: payMethods.find((method) => method.id === form.payMethod)?.label || "신용카드",
       recipient: form.recipient || form.name,

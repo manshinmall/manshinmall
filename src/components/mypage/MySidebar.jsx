@@ -49,7 +49,7 @@ export default function MySidebar() {
           {user ? user.name : "게스트"} 님
         </p>
         <p className="mt-1 text-[11.5px] text-ink-muted">
-          {user ? `${user.level === "vip" ? "VIP" : "일반"} 회원 · ${user.username}` : "로그인 후 이용해 주세요"}
+          {user ? `${user.level === "vip" ? "VIP" : "일반"} 회원 · ${user.email}` : "로그인 후 이용해 주세요"}
         </p>
         <div className="mt-4 flex items-center justify-between rounded-xl bg-white px-3.5 py-2.5 text-[11.5px]">
           <span className="text-ink-muted">보유 적립금</span>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import MySection from "@/components/mypage/MySection";
@@ -12,11 +12,21 @@ function ProfilePage() {
   const { user, updateUser } = useShop();
   const [form, setForm] = useState({
     name: user?.name || "",
-    username: user?.username || "",
     phone: user?.phone || "",
     email: user?.email || "",
     address: user?.address || "",
   });
+
+  // 세션은 마운트 후에 복원되므로, 회원 정보가 준비되면 폼을 채운다.
+  useEffect(() => {
+    if (!user) return;
+    setForm({
+      name: user.name || "",
+      phone: user.phone || "",
+      email: user.email || "",
+      address: user.address || "",
+    });
+  }, [user]);
 
   const update = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
 
@@ -34,17 +44,6 @@ function ProfilePage() {
             <input id="name" value={form.name} onChange={(e) => update("name", e.target.value)} className={inputClass} />
           </div>
           <div>
-            <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="username">
-              아이디
-            </label>
-            <input
-              id="username"
-              value={form.username}
-              readOnly
-              className={`${inputClass} bg-hanji-soft text-ink-muted`}
-            />
-          </div>
-          <div>
             <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="phone">
               휴대폰 번호
             </label>
@@ -54,7 +53,13 @@ function ProfilePage() {
             <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="email">
               이메일
             </label>
-            <input id="email" value={form.email} onChange={(e) => update("email", e.target.value)} className={inputClass} />
+            <input
+              id="email"
+              type="email"
+              value={form.email}
+              readOnly
+              className={`${inputClass} bg-hanji-soft text-ink-muted`}
+            />
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="address">
@@ -73,7 +78,6 @@ function ProfilePage() {
             type="button"
             onClick={() => setForm({
               name: user?.name || "",
-              username: user?.username || "",
               phone: user?.phone || "",
               email: user?.email || "",
               address: user?.address || "",
@@ -84,9 +88,13 @@ function ProfilePage() {
           </button>
           <button
             type="button"
-            onClick={() => {
-              updateUser(form);
-              toast.success("회원정보를 수정했습니다");
+            onClick={async () => {
+              try {
+                await updateUser({ name: form.name, phone: form.phone });
+                toast.success("회원정보를 수정했습니다");
+              } catch (err) {
+                toast.error(err?.message || "회원정보를 수정하지 못했습니다");
+              }
             }}
             className="bg-brand px-6 py-2.5 text-[12px] text-hanji transition hover:bg-crimson"
           >
