@@ -1,5 +1,5 @@
 // src/lib/catalog.js · content.js 의 하드코딩 데이터를 Supabase 시드 SQL 로 변환합니다.
-// 사용법: node scripts/gen-seed.mjs > supabase/seed.sql
+// 사용법: node scripts/gen-seed.js > supabase/seed.sql
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
@@ -17,7 +17,7 @@ const content = await import(pathToFileURL(tmp).href);
 rmSync(tmp);
 
 const out = [];
-out.push("-- 신명당 쇼핑몰 — 시드 데이터 (자동 생성: node scripts/gen-seed.mjs)");
+out.push("-- 신명당 쇼핑몰 — 시드 데이터 (자동 생성: node scripts/gen-seed.js)");
 out.push("-- supabase/schema.sql 실행 후에 실행하세요. 여러 번 실행해도 안전합니다.");
 out.push("");
 

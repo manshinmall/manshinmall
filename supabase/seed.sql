@@ -1,4 +1,4 @@
--- 신명당 쇼핑몰 — 시드 데이터 (자동 생성: node scripts/gen-seed.mjs)
+-- 신명당 쇼핑몰 — 시드 데이터 (자동 생성: node scripts/gen-seed.js)
 -- supabase/schema.sql 실행 후에 실행하세요. 여러 번 실행해도 안전합니다.
 
 insert into public.categories (slug, name, name_en, description, image_url, sort_order) values
