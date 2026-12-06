@@ -12,20 +12,32 @@ export const Route = createFileRoute("/_shop/login")({
 function LoginPage() {
   const navigate = useNavigate();
   const { login } = useShop();
-  const [form, setForm] = useState({ username: "", password: "", remember: false });
+  const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [orderLookup, setOrderLookup] = useState({ orderNo: "", password: "" });
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    if (!form.username.trim() || !form.password.trim()) {
-      setError("아이디와 비밀번호를 입력해 주세요.");
+    if (!form.email.trim() || !form.password) {
+      setError("이메일과 비밀번호를 입력해 주세요.");
       return;
     }
     setError("");
-    login(form.username.trim());
-    toast.success("로그인되었습니다", { description: "데모 계정으로 로그인했습니다." });
-    navigate({ to: "/mypage" });
+    setSubmitting(true);
+    try {
+      await login(form.email.trim(), form.password);
+      toast.success("로그인되었습니다");
+      navigate({ to: "/mypage" });
+    } catch (err) {
+      setError(
+        err?.message === "Invalid login credentials"
+          ? "이메일 또는 비밀번호가 올바르지 않습니다."
+          : err?.message || "로그인에 실패했습니다."
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -54,11 +66,12 @@ function LoginPage() {
     >
       <form onSubmit={submit} className="space-y-3">
         <input
-          value={form.username}
-          onChange={(event) => setForm((prev) => ({ ...prev, username: event.target.value }))}
-          placeholder="아이디"
-          aria-label="아이디"
-          autoComplete="username"
+          type="email"
+          value={form.email}
+          onChange={(event) => setForm((prev) => ({ ...prev, email: event.target.value }))}
+          placeholder="이메일"
+          aria-label="이메일"
+          autoComplete="email"
           className={inputClass}
         />
         <input
@@ -70,21 +83,13 @@ function LoginPage() {
           autoComplete="current-password"
           className={inputClass}
         />
-        <label className="flex items-center gap-2 text-[11.5px] text-ink-muted">
-          <input
-            type="checkbox"
-            checked={form.remember}
-            onChange={(event) => setForm((prev) => ({ ...prev, remember: event.target.checked }))}
-            className="h-4 w-4 accent-[#3182F6]"
-          />
-          아이디 저장
-        </label>
         {error && <p className="text-[11.5px] font-medium text-error">{error}</p>}
         <button
           type="submit"
-          className="seal-button h-12 w-full rounded-xl bg-brand text-[13.5px] font-bold text-white shadow-blue transition hover:bg-brand-dark"
+          disabled={submitting}
+          className="seal-button h-12 w-full rounded-xl bg-brand text-[13.5px] font-bold text-white shadow-blue transition hover:bg-brand-dark disabled:opacity-60"
         >
-          로그인
+          {submitting ? "로그인 중…" : "로그인"}
         </button>
       </form>
 

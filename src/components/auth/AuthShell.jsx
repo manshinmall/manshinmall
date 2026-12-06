@@ -29,7 +29,7 @@ export default function AuthShell({ title, subtitle, children, footer }) {
           <div className="mt-7">{children}</div>
           {footer && <div className="mt-6 border-t border-line pt-5 text-[11.5px] text-ink-muted">{footer}</div>}
           <p className="mt-6 text-[11px] leading-relaxed text-ink-muted">
-            본 화면은 데모입니다. 실제 회원 인증이나 결제는 이루어지지 않습니다.{" "}
+            회원 인증은 실제로 처리되며, 결제는 무통장 입금으로 진행됩니다.{" "}
             <Link to="/" className="font-semibold text-brand underline underline-offset-2">
               쇼핑 계속하기
             </Link>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import AuthShell from "@/components/auth/AuthShell";
+import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/signup")({
   head: () => ({ meta: [{ title: "회원가입 | 신명당" }] }),
@@ -10,8 +11,9 @@ export const Route = createFileRoute("/_shop/signup")({
 
 function SignupPage() {
   const navigate = useNavigate();
+  const { signUp } = useShop();
+  const [submitting, setSubmitting] = useState(false);
   const [form, setForm] = useState({
-    username: "",
     password: "",
     confirm: "",
     name: "",
@@ -31,16 +33,40 @@ function SignupPage() {
     setError("");
   };
 
-  const submit = (event) => {
+  const submit = async (event) => {
     event.preventDefault();
-    if (!form.username.trim()) return setError("아이디를 입력해 주세요.");
+    if (!form.email.trim()) return setError("이메일을 입력해 주세요.");
     if (form.password.length < 8) return setError("비밀번호는 8자 이상이어야 합니다.");
     if (form.password !== form.confirm) return setError("비밀번호가 일치하지 않습니다.");
     if (!form.name.trim()) return setError("이름을 입력해 주세요.");
     if (!form.phone.trim()) return setError("휴대폰 번호를 입력해 주세요.");
     if (!form.agreeTerms || !form.agreePrivacy) return setError("필수 약관에 동의해 주세요.");
-    toast.success("회원가입이 완료되었습니다", { description: "로그인 후 이용해 주세요." });
-    navigate({ to: "/login" });
+
+    setSubmitting(true);
+    try {
+      const result = await signUp({
+        email: form.email.trim(),
+        password: form.password,
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        zipcode: form.zip.trim(),
+        address1: form.address.trim(),
+        address2: form.addressDetail.trim(),
+      });
+      if (result.session) {
+        toast.success("회원가입이 완료되었습니다");
+        navigate({ to: "/mypage" });
+      } else {
+        toast.success("가입 확인 메일을 보냈습니다", {
+          description: "메일의 인증 링크를 누른 뒤 로그인해 주세요.",
+        });
+        navigate({ to: "/login" });
+      }
+    } catch (err) {
+      setError(err?.message || "회원가입에 실패했습니다.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -50,18 +76,6 @@ function SignupPage() {
     <AuthShell title="회원가입" subtitle="의례에 필요한 물건을 더 편하게 준비하세요.">
       <form onSubmit={submit} className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="username">
-              아이디 *
-            </label>
-            <input
-              id="username"
-              value={form.username}
-              onChange={(event) => update("username", event.target.value)}
-              className={inputClass}
-              placeholder="영문·숫자 4~16자"
-            />
-          </div>
           <div>
             <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="password">
               비밀번호 *
@@ -112,13 +126,16 @@ function SignupPage() {
           </div>
           <div className="sm:col-span-2">
             <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="email">
-              이메일
+              이메일 *
             </label>
             <input
               id="email"
+              type="email"
+              autoComplete="email"
               value={form.email}
               onChange={(event) => update("email", event.target.value)}
               className={inputClass}
+              placeholder="로그인에 사용할 이메일"
             />
           </div>
           <div>
@@ -196,9 +213,10 @@ function SignupPage() {
 
         <button
           type="submit"
-          className="seal-button h-12 w-full bg-crimson text-[13px] text-white transition hover:bg-crimson-dark"
+          disabled={submitting}
+          className="seal-button h-12 w-full bg-crimson text-[13px] text-white transition hover:bg-crimson-dark disabled:opacity-60"
         >
-          가입하기
+          {submitting ? "가입 중…" : "가입하기"}
         </button>
         <p className="text-center text-[11px] text-ink-muted">
           이미 회원이신가요?{" "}

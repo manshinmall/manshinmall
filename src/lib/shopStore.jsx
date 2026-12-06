@@ -1,25 +1,28 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { products } from "@/lib/catalog";
 import { orders as seedOrders } from "@/lib/content";
+import { supabase } from "@/lib/supabase";
 
 const STORAGE_KEY = "sinmyeongdang:v1";
 
 const ShopContext = createContext(null);
 
-const defaultUser = {
-  name: "이서연",
-  username: "seoyeon",
-  email: "seoyeon@example.com",
-  phone: "010-2345-6789",
-  level: "vip",
-  points: 48200,
-  address: "서울특별시 종로구 북촌로 12, 2층",
-};
+const fromProfile = (session, profile) => ({
+  id: session.user.id,
+  email: profile?.email || session.user.email || "",
+  name: profile?.name || session.user.email?.split("@")[0] || "회원",
+  phone: profile?.phone || "",
+  role: profile?.role || "user",
+  level: profile?.level || "basic",
+  points: profile?.points ?? 0,
+  address: "",
+});
 
 export function ShopProvider({ children }) {
   const [cart, setCart] = useState([]);
   const [wishlist, setWishlist] = useState([]);
   const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
   const [recentSearches, setRecentSearches] = useState([]);
   const [createdOrders, setCreatedOrders] = useState([]);
   const [adminProducts, setAdminProducts] = useState(products);
@@ -32,7 +35,6 @@ export function ShopProvider({ children }) {
         const saved = JSON.parse(raw);
         if (Array.isArray(saved.cart)) setCart(saved.cart);
         if (Array.isArray(saved.wishlist)) setWishlist(saved.wishlist);
-        if (saved.user) setUser(saved.user);
         if (Array.isArray(saved.recentSearches)) setRecentSearches(saved.recentSearches);
         if (Array.isArray(saved.createdOrders)) setCreatedOrders(saved.createdOrders);
       }
@@ -47,13 +49,92 @@ export function ShopProvider({ children }) {
     try {
       window.localStorage.setItem(
         STORAGE_KEY,
-        JSON.stringify({ cart, wishlist, user, recentSearches, createdOrders })
+        JSON.stringify({ cart, wishlist, recentSearches, createdOrders })
       );
     } catch (error) {
       // 저장 공간이 가득 찬 경우 조용히 무시합니다.
     }
-  }, [cart, wishlist, user, recentSearches, createdOrders, hydrated]);
+  }, [cart, wishlist, recentSearches, createdOrders, hydrated]);
 
+  // --- 인증 ---------------------------------------------------------------
+  const loadUser = useCallback(async (session) => {
+    if (!session?.user) {
+      setUser(null);
+      return;
+    }
+    const { data, error } = await supabase
+      .from("profiles")
+      .select("email,name,phone,role,level,points")
+      .eq("id", session.user.id)
+      .maybeSingle();
+    if (error) console.warn("[supabase] 프로필을 불러오지 못했습니다:", error.message);
+    setUser(fromProfile(session, data));
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      loadUser(data.session).finally(() => {
+        if (active) setAuthReady(true);
+      });
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      loadUser(session);
+    });
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
+  }, [loadUser]);
+
+  const login = useCallback(async (email, password) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+  }, []);
+
+  const signUp = useCallback(async ({ email, password, name, phone, zipcode, address1, address2 }) => {
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: { data: { name, phone } },
+    });
+    if (error) throw error;
+
+    // 이메일 인증이 꺼져 있으면 가입 즉시 세션이 생깁니다. 그때 추가 정보를 저장합니다.
+    if (data.session?.user) {
+      await supabase.from("profiles").update({ name, phone }).eq("id", data.session.user.id);
+      if (address1) {
+        await supabase.from("addresses").insert({
+          user_id: data.session.user.id,
+          receiver_name: name,
+          phone,
+          zipcode,
+          address1,
+          address2,
+          is_default: true,
+        });
+      }
+    }
+    return data;
+  }, []);
+
+  const logout = useCallback(async () => {
+    await supabase.auth.signOut();
+    setUser(null);
+  }, []);
+
+  const updateUser = useCallback(async (patch) => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    const { error } = await supabase.from("profiles").update(patch).eq("id", session.user.id);
+    if (error) throw error;
+    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
+  }, []);
+
+  // --- 장바구니 / 찜 ------------------------------------------------------
   const addToCart = useCallback((product, { option, qty = 1, price } = {}) => {
     const chosen = option || product.options?.[0]?.values?.[0]?.label || "기본 구성";
     const key = `${product.id}::${chosen}`;
@@ -99,16 +180,7 @@ export function ShopProvider({ children }) {
     );
   }, []);
 
-  const login = useCallback((identifier) => {
-    setUser({ ...defaultUser, username: identifier || defaultUser.username });
-  }, []);
-
-  const logout = useCallback(() => setUser(null), []);
-
-  const updateUser = useCallback((patch) => {
-    setUser((prev) => (prev ? { ...prev, ...patch } : prev));
-  }, []);
-
+  // --- 기타 ---------------------------------------------------------------
   const addSearch = useCallback((keyword) => {
     const trimmed = String(keyword || "").trim();
     if (!trimmed) return;
@@ -132,6 +204,7 @@ export function ShopProvider({ children }) {
     cartTotal,
     wishlist,
     user,
+    authReady,
     recentSearches,
     orders: allOrders,
     createdOrders,
@@ -143,6 +216,7 @@ export function ShopProvider({ children }) {
     removeItems,
     toggleWishlist,
     login,
+    signUp,
     logout,
     updateUser,
     addSearch,
