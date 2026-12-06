@@ -7,7 +7,7 @@ import { products } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_shop/support/reviews_/new")({
   validateSearch: (search) => ({ product: search.product }),
-  head: () => ({ meta: [{ title: "후기 작성 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "후기 작성 | 만신몰" }] }),
   component: ReviewNewPage,
 });
 

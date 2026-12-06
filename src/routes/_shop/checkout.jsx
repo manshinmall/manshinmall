@@ -9,7 +9,7 @@ import { won } from "@/lib/format";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/checkout")({
-  head: () => ({ meta: [{ title: "주문/결제 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "주문/결제 | 만신몰" }] }),
   component: CheckoutPage,
 });
 

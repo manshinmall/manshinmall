@@ -2,14 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import SupportShell from "@/components/support/SupportShell";
 
 export const Route = createFileRoute("/_shop/support/terms")({
-  head: () => ({ meta: [{ title: "이용약관 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "이용약관 | 만신몰" }] }),
   component: TermsPage,
 });
 
 const articles = [
   {
     title: "제1조 (목적)",
-    body: "이 약관은 신명당(이하 '회사')이 운영하는 온라인 쇼핑몰에서 제공하는 서비스의 이용 조건과 절차, 회사와 회원의 권리·의무를 규정함을 목적으로 합니다.",
+    body: "이 약관은 만신몰(이하 '회사')이 운영하는 온라인 쇼핑몰에서 제공하는 서비스의 이용 조건과 절차, 회사와 회원의 권리·의무를 규정함을 목적으로 합니다.",
   },
   {
     title: "제2조 (정의)",

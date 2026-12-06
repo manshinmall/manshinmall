@@ -85,7 +85,7 @@ export default function ProductTabs({ product }) {
               <p>
                 수령 후 7일 이내에 고객센터로 접수해 주세요. 단순 변심의 경우 왕복 배송비가 발생하며,
                 주문 제작 상품과 개봉한 소모품은 교환·반품이 제한됩니다. 상품 하자의 경우 배송비는
-                신명당이 부담합니다.
+                만신몰이 부담합니다.
               </p>
             </div>
             <div className="rounded-2xl bg-hanji-soft p-5">
@@ -139,7 +139,7 @@ export default function ProductTabs({ product }) {
                     </p>
                     {inquiry.answer && (
                       <div className="mt-3 rounded-xl bg-brand-pale px-4 py-3">
-                        <p className="text-[11px] font-bold text-brand">신명당 답변</p>
+                        <p className="text-[11px] font-bold text-brand">만신몰 답변</p>
                         <p className="mt-1.5 text-[12px] leading-relaxed text-ink-soft">{inquiry.answer}</p>
                       </div>
                     )}

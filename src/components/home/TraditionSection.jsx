@@ -37,14 +37,14 @@ export default function TraditionSection() {
           </div>
         </div>
         <div>
-          <p className="text-[11.5px] font-bold text-brand">신명당의 기준</p>
+          <p className="text-[11.5px] font-bold text-brand">만신몰의 기준</p>
           <h2 className="mt-2 text-[24px] font-extrabold leading-[1.38] tracking-[-0.04em] text-ink sm:text-[30px]">
             전통을 지키는 일이
             <br />
             가장 현대적인 일입니다
           </h2>
           <p className="mt-3 text-[12.5px] leading-relaxed text-ink-muted">
-            신명당은 의례의 형식을 소홀히 하지 않습니다. 재료와 제작 방식, 쓰임새까지 전통에
+            만신몰은 의례의 형식을 소홀히 하지 않습니다. 재료와 제작 방식, 쓰임새까지 전통에
             맞춰 확인하고 보내드립니다.
           </p>
 
@@ -69,7 +69,7 @@ export default function TraditionSection() {
             to="/support/about"
             className="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2.5 text-[12px] font-semibold text-brand shadow-soft transition hover:bg-brand-light"
           >
-            신명당 이야기
+            만신몰 이야기
             <ArrowRight size={13} />
           </Link>
         </div>

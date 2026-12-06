@@ -19,8 +19,8 @@ const IMG = {
 export const IMAGES = IMG;
 
 export const SHOP = {
-  name: "신명당",
-  nameEn: "SINMYEONGDANG",
+  name: "만신몰",
+  nameEn: "MANSHINMALL",
   tagline: "신명을 잇는 제구의 집",
   phone: "02-1234-5678",
   phoneHours: "평일 10:00 - 17:00 (점심 12:00 - 13:00)",
@@ -148,7 +148,7 @@ const raw = [
   {
     id: "p01", code: "SM-1001", name: "진홍 명주 무복 일습", cat: "clothing", sub: "전통 무복",
     price: 890000, listPrice: 1050000, badge: "best", rating: 4.9, reviewCount: 128, sold: 1240, stock: 12,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.clothing,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.clothing,
     short: "손으로 짠 진홍 명주로 완성한 무복 일습. 의례의 첫인상을 결정하는 한 벌입니다.",
     story: "진홍색 명주는 오랜 시간 동안 신과 사람 사이를 잇는 색으로 쓰여 왔습니다. 안감까지 직접 재단해 봉제하여 오래 입어도 형태가 무너지지 않습니다.",
     options: [
@@ -160,7 +160,7 @@ const raw = [
   {
     id: "p02", code: "SM-1002", name: "황금 자수 장군복", cat: "clothing", sub: "장군복",
     price: 1280000, listPrice: 1450000, badge: "best", rating: 4.8, reviewCount: 64, sold: 410, stock: 5,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.heroRobe,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.heroRobe,
     short: "금사 자수로 장엄을 더한 장군복. 굿의 큰 자리에서 쓰이는 상위 구성입니다.",
     story: "어깨와 흉배의 자수는 한 땀씩 손으로 놓았습니다. 금사가 빛을 받을 때 드러나는 결이 이 장군복의 핵심입니다.",
     best: true,
@@ -168,7 +168,7 @@ const raw = [
   {
     id: "p03", code: "SM-1003", name: "오방색 동자복", cat: "clothing", sub: "동자복",
     price: 420000, listPrice: 480000, badge: "new", rating: 4.7, reviewCount: 32, sold: 180, stock: 18,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.clothing,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.clothing,
     short: "오방색을 고루 담은 동자복. 동자신을 모시는 자리에 알맞습니다.",
     story: "다섯 가지 방위의 색을 조합해 지그재그로 배색했습니다. 작은 체구에도 색의 균형이 살도록 비례를 조정했습니다.",
     newArrival: true, recommended: true,
@@ -176,21 +176,21 @@ const raw = [
   {
     id: "p04", code: "SM-1004", name: "연화문 선녀복", cat: "clothing", sub: "선녀복",
     price: 560000, listPrice: 640000, badge: null, rating: 4.8, reviewCount: 41, sold: 240, stock: 9,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.clothing,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.clothing,
     short: "연꽃 무늬를 수놓은 선녀복. 하늘의 옷을 옮긴 듯한 실루엣입니다.",
     story: "연화문은 정결함을 상징합니다. 소매 끝단에 옅은 금사를 둘러 은은한 광택을 더했습니다.",
   },
   {
     id: "p05", code: "SM-1005", name: "먹빛 굿복 상하", cat: "clothing", sub: "굿복",
     price: 380000, listPrice: 420000, badge: null, rating: 4.6, reviewCount: 57, sold: 320, stock: 22,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.clothing,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.clothing,
     short: "실용과 격식을 함께 갖춘 굿복. 잦은 의례에 알맞은 견고한 봉제입니다.",
     story: "무명 원단을 두 겹으로 처리해 활동성이 좋습니다. 세탁 후에도 색이 쉽게 빠지지 않습니다.",
   },
   {
     id: "p06", code: "SM-1006", name: "남색 명주 치마·저고리", cat: "clothing", sub: "치마·바지",
     price: 290000, listPrice: 340000, badge: null, rating: 4.5, reviewCount: 22, sold: 130, stock: 16,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.clothing,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.clothing,
     short: "남색 명주의 치마와 저고리 세트. 단정한 기본 구성입니다.",
     story: "허리선을 안정적으로 잡아 긴 의례에도 편안합니다. 저고리 고름은 두 겹으로 마감했습니다.",
   },
@@ -242,7 +242,7 @@ const raw = [
   {
     id: "p13", code: "SM-3003", name: "오색 명주 방울", cat: "bells", sub: "오색 방울",
     price: 88000, listPrice: 105000, badge: null, rating: 4.6, reviewCount: 27, sold: 160, stock: 35,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.bells,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.bells,
     short: "오색 명주 술을 단 방울. 색으로 방위를 표시합니다.",
     story: "술의 색을 오방에 맞춰 배색했습니다. 방울의 크기는 손에 쥐기 좋은 지름입니다.",
   },
@@ -384,21 +384,21 @@ const raw = [
   {
     id: "p32", code: "SM-9003", name: "기도 공물 세트", cat: "prayer", sub: "공물",
     price: 120000, listPrice: 140000, badge: null, rating: 4.5, reviewCount: 17, sold: 80, stock: 19,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.prayer,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.prayer,
     short: "기도에 필요한 기본 공물을 한 번에. 정갈한 포장으로 구성했습니다.",
     story: "공물의 종류를 의례 규모에 맞춰 조정할 수 있습니다.",
   },
   {
     id: "p33", code: "SM-10001", name: "굿 제상 액세서리 세트", cat: "gut", sub: "제상 액세서리",
     price: 180000, listPrice: 210000, badge: null, rating: 4.7, reviewCount: 36, sold: 190, stock: 21,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.gut,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.gut,
     short: "제상 위의 작은 도구들을 한 세트로. 놓치는 물건이 없습니다.",
     story: "집게와 받침, 소형 그릇을 실용적인 크기로 맞췄습니다.",
   },
   {
     id: "p34", code: "SM-10002", name: "의례 도구 풀세트", cat: "gut", sub: "의례 용품",
     price: 460000, listPrice: 520000, badge: "new", rating: 4.8, reviewCount: 22, sold: 95, stock: 9,
-    maker: "신명당 공방", origin: "대한민국", image: IMG.heroTable,
+    maker: "만신몰 공방", origin: "대한민국", image: IMG.heroTable,
     short: "방울과 부채, 제기까지 한 번에 갖춘 의례 도구 풀세트.",
     story: "처음 의례를 준비하는 분들을 위해 기본기를 기준으로 구성했습니다.",
     newArrival: true, recommended: true,
@@ -421,7 +421,7 @@ const raw = [
   {
     id: "p37", code: "SM-12001", name: "무속 의례 서적 세트", cat: "etc", sub: "서적",
     price: 98000, listPrice: 115000, badge: null, rating: 4.7, reviewCount: 31, sold: 210, stock: 25,
-    maker: "신명당 출판", origin: "대한민국", image: IMG.gut,
+    maker: "만신몰 출판", origin: "대한민국", image: IMG.gut,
     short: "의례의 순서와 의미를 정리한 서적 세트. 처음 시작하는 분께 권합니다.",
     story: "현장에서 쓰는 용어를 기준으로 정리했습니다. 세 권 한 세트입니다.",
   },
@@ -457,7 +457,7 @@ export const heroBanners = [
     image: IMG.heroRobe,
     eyebrow: "2026 겨울 컬렉션",
     title: "한 벌의 무복이\n의례의 격을 세웁니다",
-    sub: "직접 짠 명주와 손자수로 완성한 신명당의 무복",
+    sub: "직접 짠 명주와 손자수로 완성한 만신몰의 무복",
     cta: "무복 살펴보기",
     link: "/products?category=clothing",
     align: "left",
@@ -477,7 +477,7 @@ export const heroBanners = [
     image: IMG.heroTable,
     eyebrow: "신당을 위한 제안",
     title: "제상 위의 모든 것,\n한자리에서",
-    sub: "놋쇠 제기부터 향로까지 신명당이 엄선한 제구",
+    sub: "놋쇠 제기부터 향로까지 만신몰이 엄선한 제구",
     cta: "제기·제구 보기",
     link: "/products?category=tableware",
     align: "left",

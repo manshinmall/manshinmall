@@ -5,7 +5,7 @@ import AuthShell from "@/components/auth/AuthShell";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/login")({
-  head: () => ({ meta: [{ title: "로그인 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "로그인 | 만신몰" }] }),
   component: LoginPage,
 });
 
@@ -46,7 +46,7 @@ function LoginPage() {
   return (
     <AuthShell
       title="로그인"
-      subtitle="신명당 회원으로 로그인해 주세요."
+      subtitle="만신몰 회원으로 로그인해 주세요."
       footer={
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex gap-3">

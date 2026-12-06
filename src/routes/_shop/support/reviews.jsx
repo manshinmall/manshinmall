@@ -5,7 +5,7 @@ import SupportShell from "@/components/support/SupportShell";
 import { reviews } from "@/lib/content";
 
 export const Route = createFileRoute("/_shop/support/reviews")({
-  head: () => ({ meta: [{ title: "고객 후기 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "고객 후기 | 만신몰" }] }),
   component: ReviewsPage,
 });
 

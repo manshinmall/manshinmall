@@ -5,7 +5,7 @@ import SupportShell from "@/components/support/SupportShell";
 import { faqs } from "@/lib/content";
 
 export const Route = createFileRoute("/_shop/support/faq")({
-  head: () => ({ meta: [{ title: "자주 묻는 질문 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "자주 묻는 질문 | 만신몰" }] }),
   component: FaqPage,
 });
 

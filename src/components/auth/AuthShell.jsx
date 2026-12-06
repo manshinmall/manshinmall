@@ -7,10 +7,10 @@ export default function AuthShell({ title, subtitle, children, footer }) {
     <div className="container-page py-8 lg:py-14">
       <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl border border-line bg-white shadow-card lg:grid-cols-[0.9fr_1.1fr]">
         <div className="relative hidden min-h-[520px] lg:block">
-          <Image src={IMAGES.heroTable} alt="신명당 제구" className="absolute inset-0 h-full w-full object-cover" />
+          <Image src={IMAGES.heroTable} alt="만신몰 제구" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#0B2A5B]/90 via-[#0B2A5B]/45 to-[#0B2A5B]/10" />
           <div className="relative flex h-full flex-col justify-end p-8 text-white">
-            <p className="text-[11px] font-bold tracking-[0.18em] text-[#BBD5FF]">SINMYEONGDANG</p>
+            <p className="text-[11px] font-bold tracking-[0.18em] text-[#BBD5FF]">MANSHINMALL</p>
             <p className="mt-3 text-[22px] font-extrabold leading-snug tracking-[-0.03em]">
               전통을 지키는 일이
               <br />

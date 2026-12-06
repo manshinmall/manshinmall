@@ -215,7 +215,7 @@ export default function Header() {
       <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
         <SheetContent side="left" className="w-[88%] max-w-sm overflow-y-auto border-r border-line bg-white p-0">
           <SheetHeader className="flex flex-row items-center justify-between border-b border-line px-5 py-4">
-            <SheetTitle className="text-[17px] font-extrabold tracking-[-0.04em]">신명당</SheetTitle>
+            <SheetTitle className="text-[17px] font-extrabold tracking-[-0.04em]">만신몰</SheetTitle>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}

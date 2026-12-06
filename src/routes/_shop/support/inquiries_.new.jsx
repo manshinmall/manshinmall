@@ -6,7 +6,7 @@ import { products } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_shop/support/inquiries_/new")({
   validateSearch: (search) => ({ product: search.product }),
-  head: () => ({ meta: [{ title: "상품 문의 작성 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "상품 문의 작성 | 만신몰" }] }),
   component: InquiryNewPage,
 });
 

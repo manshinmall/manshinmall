@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import SupportShell from "@/components/support/SupportShell";
 
 export const Route = createFileRoute("/_shop/support/privacy")({
-  head: () => ({ meta: [{ title: "개인정보처리방침 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "개인정보처리방침 | 만신몰" }] }),
   component: PrivacyPage,
 });
 
@@ -42,7 +42,7 @@ function PrivacyPage() {
     <SupportShell eyebrow="PRIVACY" title="개인정보처리방침" description="시행일: 2026년 11월 1일">
       <div className="max-w-3xl space-y-6">
         <p className="border border-line bg-white p-4 text-[12px] leading-relaxed text-ink-soft">
-          신명당은 이용자의 개인정보를 중요하게 생각하며, 개인정보 보호법 등 관련 법령을 준수합니다.
+          만신몰은 이용자의 개인정보를 중요하게 생각하며, 개인정보 보호법 등 관련 법령을 준수합니다.
           본 방침은 회사가 어떤 정보를 수집하고 어떻게 이용·보호하는지 안내합니다.
         </p>
         {sections.map((section) => (

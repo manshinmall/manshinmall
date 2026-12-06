@@ -6,7 +6,7 @@ import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/order-complete")({
   validateSearch: (search) => ({ orderNo: search.orderNo }),
-  head: () => ({ meta: [{ title: "주문 완료 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "주문 완료 | 만신몰" }] }),
   component: OrderCompletePage,
 });
 

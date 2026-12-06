@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import AuthShell from "@/components/auth/AuthShell";
 
 export const Route = createFileRoute("/_shop/reset-password")({
-  head: () => ({ meta: [{ title: "비밀번호 재설정 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "비밀번호 재설정 | 만신몰" }] }),
   component: ResetPasswordPage,
 });
 

@@ -5,7 +5,7 @@ import { SHOP } from "@/lib/catalog";
 import { won } from "@/lib/format";
 
 export const Route = createFileRoute("/_shop/support/shipping")({
-  head: () => ({ meta: [{ title: "배송·교환·반품 안내 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "배송·교환·반품 안내 | 만신몰" }] }),
   component: ShippingPage,
 });
 
@@ -23,7 +23,7 @@ const sections = [
     title: "교환·반품 안내",
     items: [
       "수령 후 7일 이내에 고객센터 또는 1:1 문의로 접수해 주세요.",
-      "단순 변심의 경우 왕복 배송비가 발생하며, 상품 하자의 경우 신명당이 부담합니다.",
+      "단순 변심의 경우 왕복 배송비가 발생하며, 상품 하자의 경우 만신몰이 부담합니다.",
       "주문 제작 상품, 개봉한 소모품(향·초·주사 등)은 교환·반품이 제한됩니다.",
       "반품 시 상품과 포장재를 함께 보내주셔야 확인이 가능합니다.",
     ],

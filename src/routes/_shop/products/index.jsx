@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_shop/products/")({
     sort: search.sort,
   }),
   head: () => ({
-    meta: [{ title: "전체 상품 | 신명당" }],
+    meta: [{ title: "전체 상품 | 만신몰" }],
   }),
   component: ProductsPage,
 });

@@ -44,7 +44,7 @@ function InquiryDetailPage() {
         </div>
 
         <div className="mt-6 border border-line bg-white p-5">
-          <p className="text-[11px] text-crimson">신명당 답변</p>
+          <p className="text-[11px] text-crimson">만신몰 답변</p>
           {inquiry.answer ? (
             <p className="mt-2 whitespace-pre-line text-[12.5px] leading-relaxed text-ink-soft">
               {inquiry.answer}

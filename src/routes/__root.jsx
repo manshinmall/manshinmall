@@ -10,11 +10,11 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "신명당 | 신명을 잇는 제구의 집" },
+      { title: "만신몰 | 신명을 잇는 제구의 집" },
       {
         name: "description",
         content:
-          "무복과 무구, 제기와 부적 재료까지. 의례의 전통을 그대로 지키는 신명당의 무속용품 전문 쇼핑몰.",
+          "무복과 무구, 제기와 부적 재료까지. 의례의 전통을 그대로 지키는 만신몰의 무속용품 전문 쇼핑몰.",
       },
     ],
     links: [{ rel: "stylesheet", href: appCss }],

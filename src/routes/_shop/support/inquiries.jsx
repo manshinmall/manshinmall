@@ -5,7 +5,7 @@ import SupportShell from "@/components/support/SupportShell";
 import { inquiries } from "@/lib/content";
 
 export const Route = createFileRoute("/_shop/support/inquiries")({
-  head: () => ({ meta: [{ title: "상품 문의 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "상품 문의 | 만신몰" }] }),
   component: InquiriesPage,
 });
 

@@ -83,7 +83,7 @@ export default function Footer() {
           </ul>
           <div className="mt-4 rounded-xl bg-white px-3.5 py-3 text-[11.5px] leading-relaxed text-ink-muted">
             <p className="font-semibold text-ink-soft">입금 계좌</p>
-            <p className="mt-0.5">국민 123456-01-234567 (예금주 신명당)</p>
+            <p className="mt-0.5">국민 123456-01-234567 (예금주 만신몰)</p>
             <p className="mt-0.5">무통장 입금 시 주문자명으로 입금해 주세요.</p>
           </div>
         </div>

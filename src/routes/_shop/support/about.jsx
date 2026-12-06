@@ -5,7 +5,7 @@ import { Image } from "@/components/ui/image";
 import { IMAGES, SHOP } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_shop/support/about")({
-  head: () => ({ meta: [{ title: "회사소개 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "회사소개 | 만신몰" }] }),
   component: AboutPage,
 });
 
@@ -14,7 +14,7 @@ const milestones = [
   { year: "1998", text: "무복 제작실을 열고 장인과 함께 봉제" },
   { year: "2014", text: "부여 주물·안성 유기 공방과 직거래" },
   { year: "2021", text: "도매회원 제도 도입, 전국 제구점과 거래" },
-  { year: "2026", text: "온라인 신명당 개관" },
+  { year: "2026", text: "온라인 만신몰 개관" },
 ];
 
 const values = [
@@ -27,8 +27,8 @@ function AboutPage() {
   return (
     <SupportShell
       eyebrow="ABOUT"
-      title="신명당 이야기"
-      description="신명을 잇는 제구의 집, 신명당입니다."
+      title="만신몰 이야기"
+      description="신명을 잇는 제구의 집, 만신몰입니다."
     >
       <div className="relative h-[260px] overflow-hidden sm:h-[340px]">
         <Image src={IMAGES.craft} alt="청동 방울을 살피는 장인의 손" className="h-full w-full object-cover" />
@@ -46,12 +46,12 @@ function AboutPage() {
       <div className="mt-10 grid gap-8 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-4 text-[13px] leading-[1.95] text-ink-soft">
           <p>
-            신명당은 1972년 종로 북촌의 작은 제구 공방에서 시작했습니다. 무복 한 벌, 방울 하나를
+            만신몰은 1972년 종로 북촌의 작은 제구 공방에서 시작했습니다. 무복 한 벌, 방울 하나를
             만들 때도 의례의 순서와 쓰임새를 먼저 확인했습니다.
           </p>
           <p>
             지금은 부여의 주물 공방, 안성의 유기 공방, 한지 공방과 직접 거래하며 물건을 준비합니다.
-            중간 유통을 줄여 같은 품질을 오래 유지하는 것이 신명당의 방식입니다.
+            중간 유통을 줄여 같은 품질을 오래 유지하는 것이 만신몰의 방식입니다.
           </p>
           <p>
             무업에 종사하시는 분, 제구점을 운영하시는 분, 개인 기도를 준비하시는 분, 그리고 전통

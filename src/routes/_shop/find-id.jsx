@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import AuthShell from "@/components/auth/AuthShell";
 
 export const Route = createFileRoute("/_shop/find-id")({
-  head: () => ({ meta: [{ title: "아이디 찾기 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "아이디 찾기 | 만신몰" }] }),
   component: FindIdPage,
 });
 

@@ -8,7 +8,7 @@ import { won } from "@/lib/format";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/cart")({
-  head: () => ({ meta: [{ title: "장바구니 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "장바구니 | 만신몰" }] }),
   component: CartPage,
 });
 

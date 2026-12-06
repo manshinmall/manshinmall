@@ -48,7 +48,7 @@ export default function AdminSidebar({ open, onClose }) {
       >
         <div className="flex items-center justify-between px-5 py-5">
           <Link to="/admin" className="leading-none" onClick={onClose}>
-            <span className="block text-[18px] font-extrabold tracking-[-0.045em] text-ink">신명당</span>
+            <span className="block text-[18px] font-extrabold tracking-[-0.045em] text-ink">만신몰</span>
             <span className="mt-1 block text-[9px] font-semibold tracking-[0.2em] text-brand">ADMIN CONSOLE</span>
           </Link>
           <button
@@ -96,7 +96,7 @@ export default function AdminSidebar({ open, onClose }) {
             쇼핑몰 바로가기
             <span>→</span>
           </Link>
-          <p className="mt-3 text-[10px] text-ink-muted">© 2026 SINMYEONGDANG</p>
+          <p className="mt-3 text-[10px] text-ink-muted">© 2026 MANSHINMALL</p>
         </div>
       </aside>
     </>

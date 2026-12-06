@@ -32,7 +32,7 @@ export default function AdminHeader({ onMenu }) {
 
       <div className="min-w-0">
         <p className="truncate text-[13.5px] font-bold text-ink">{current ? current.title : "대시보드"}</p>
-        <p className="hidden text-[10.5px] text-ink-muted sm:block">신명당 관리자 콘솔</p>
+        <p className="hidden text-[10.5px] text-ink-muted sm:block">만신몰 관리자 콘솔</p>
       </div>
 
       <div className="ml-auto flex items-center gap-2">

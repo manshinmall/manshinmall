@@ -5,7 +5,7 @@ import SupportShell from "@/components/support/SupportShell";
 import { notices } from "@/lib/content";
 
 export const Route = createFileRoute("/_shop/support/notices")({
-  head: () => ({ meta: [{ title: "공지사항 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "공지사항 | 만신몰" }] }),
   component: NoticesPage,
 });
 
@@ -14,7 +14,7 @@ function NoticesPage() {
   const list = notices.filter((notice) => notice.title.includes(keyword.trim()));
 
   return (
-    <SupportShell eyebrow="NOTICE" title="공지사항" description="신명당의 배송·상품·회원 안내입니다.">
+    <SupportShell eyebrow="NOTICE" title="공지사항" description="만신몰의 배송·상품·회원 안내입니다.">
       <div className="relative mb-6 max-w-sm">
         <input
           value={keyword}

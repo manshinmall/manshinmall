@@ -8,7 +8,7 @@ import { categoryBySlug, productById } from "@/lib/catalog";
 
 export const Route = createFileRoute("/_shop/products/$productId")({
   head: () => ({
-    meta: [{ title: "상품 상세 | 신명당" }],
+    meta: [{ title: "상품 상세 | 만신몰" }],
   }),
   component: ProductDetailPage,
 });

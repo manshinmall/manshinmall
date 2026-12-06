@@ -4,7 +4,7 @@ import AdminHeader from "@/components/admin/AdminHeader";
 import AdminSidebar from "@/components/admin/AdminSidebar";
 
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "관리자 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "관리자 | 만신몰" }] }),
   component: AdminLayout,
 });
 

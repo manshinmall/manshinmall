@@ -14,11 +14,11 @@ import NoticeSection from "@/components/home/NoticeSection";
 export const Route = createFileRoute("/_shop/")({
   head: () => ({
     meta: [
-      { title: "신명당 | 신명을 잇는 제구의 집" },
+      { title: "만신몰 | 신명을 잇는 제구의 집" },
       {
         name: "description",
         content:
-          "무복·무구 부채·방울·제기·부적 재료까지. 의례의 전통을 그대로 지키는 무속용품 전문 신명당.",
+          "무복·무구 부채·방울·제기·부적 재료까지. 의례의 전통을 그대로 지키는 무속용품 전문 만신몰.",
       },
     ],
   }),
@@ -56,7 +56,7 @@ function HomePage() {
       <ProductRail
         eyebrow="추천"
         title="추천 상품"
-        desc="신명당이 의례의 흐름에 맞춰 고른 구성입니다."
+        desc="만신몰이 의례의 흐름에 맞춰 고른 구성입니다."
         items={recommended}
         link="/products"
       />

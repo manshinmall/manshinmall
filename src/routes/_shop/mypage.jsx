@@ -2,7 +2,7 @@ import { Outlet, createFileRoute } from "@tanstack/react-router";
 import MySidebar from "@/components/mypage/MySidebar";
 
 export const Route = createFileRoute("/_shop/mypage")({
-  head: () => ({ meta: [{ title: "마이페이지 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "마이페이지 | 만신몰" }] }),
   component: MyPageLayout,
 });
 

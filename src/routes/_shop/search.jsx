@@ -7,7 +7,7 @@ import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/search")({
   validateSearch: (search) => ({ q: search.q }),
-  head: () => ({ meta: [{ title: "상품 검색 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "상품 검색 | 만신몰" }] }),
   component: SearchPage,
 });
 

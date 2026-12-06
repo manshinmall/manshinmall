@@ -5,7 +5,7 @@ import { SHOP } from "@/lib/catalog";
 import { faqs, notices } from "@/lib/content";
 
 export const Route = createFileRoute("/_shop/support/")({
-  head: () => ({ meta: [{ title: "고객센터 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "고객센터 | 만신몰" }] }),
   component: SupportPage,
 });
 
@@ -25,7 +25,7 @@ export default function SupportPage() {
           고객센터
         </h1>
         <p className="mt-2 text-[12.5px] text-ink-muted">
-          의례 준비부터 배송까지, 신명당이 함께 확인합니다.
+          의례 준비부터 배송까지, 만신몰이 함께 확인합니다.
         </p>
       </div>
 

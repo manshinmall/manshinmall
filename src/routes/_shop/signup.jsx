@@ -5,7 +5,7 @@ import AuthShell from "@/components/auth/AuthShell";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/signup")({
-  head: () => ({ meta: [{ title: "회원가입 | 신명당" }] }),
+  head: () => ({ meta: [{ title: "회원가입 | 만신몰" }] }),
   component: SignupPage,
 });
 

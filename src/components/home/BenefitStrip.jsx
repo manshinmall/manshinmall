@@ -3,7 +3,7 @@ import { BadgeCheck, RotateCcw, Truck } from "lucide-react";
 const benefits = [
   { icon: Truck, title: "5만원 이상 무료배송", desc: "평일 오후 2시 이전 결제 시 당일 출고" },
   { icon: BadgeCheck, title: "장인 직거래 상품", desc: "공방에서 직접 받아 검수 후 발송" },
-  { icon: RotateCcw, title: "7일 이내 교환·반품", desc: "상품 하자는 신명당이 배송비 부담" },
+  { icon: RotateCcw, title: "7일 이내 교환·반품", desc: "상품 하자는 만신몰이 배송비 부담" },
 ];
 
 export default function BenefitStrip() {

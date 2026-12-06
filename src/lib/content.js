@@ -28,7 +28,7 @@ export const notices = [
   },
   {
     id: "n02",
-    title: "신명당 도매회원 제도 오픈 안내",
+    title: "만신몰 도매회원 제도 오픈 안내",
     date: "2026-11-28",
     views: 962,
     pinned: true,
@@ -47,7 +47,7 @@ export const notices = [
     pinned: false,
     category: "상품",
     body: [
-      "무복은 한 벌도 같은 치수로 맞기 어렵습니다. 신명당은 주문 전 사이즈 상담을 제공합니다.",
+      "무복은 한 벌도 같은 치수로 맞기 어렵습니다. 만신몰은 주문 전 사이즈 상담을 제공합니다.",
       "키와 어깨너비, 의례 시 입는 겹수까지 알려주시면 알맞은 사이즈와 구성으로 안내해 드립니다.",
       "상담은 평일 10시부터 17시까지 전화 또는 1:1 문의로 가능합니다.",
     ],
@@ -119,7 +119,7 @@ export const faqs = [
   {
     id: "f06", category: "교환·반품",
     q: "제품에 하자가 있는 경우 어떻게 처리되나요?",
-    a: "수령 후 7일 이내 사진과 함께 접수해 주시면 확인 후 교환 또는 환불로 처리해 드립니다. 이 경우 배송비는 신명당이 부담합니다.",
+    a: "수령 후 7일 이내 사진과 함께 접수해 주시면 확인 후 교환 또는 환불로 처리해 드립니다. 이 경우 배송비는 만신몰이 부담합니다.",
   },
   {
     id: "f07", category: "회원",
@@ -181,7 +181,7 @@ export const inquiries = [
     id: "q01", productId: "p01", productName: "진홍 명주 무복 일습", author: "이**", secret: true,
     title: "키 172cm인데 L 사이즈 괜찮을까요?", date: "2026-12-03", status: "answered",
     body: "어깨가 넓은 편이라 상의만 여유 있게 하고 싶습니다. L로 주문하면 될까요?",
-    answer: "안녕하세요, 신명당입니다. 어깨너비 45cm 기준으로 L 사이즈를 권해드립니다. 상의 여유분을 2cm 더 두고 제작할 수 있으니 주문 시 요청사항에 남겨주세요.",
+    answer: "안녕하세요, 만신몰입니다. 어깨너비 45cm 기준으로 L 사이즈를 권해드립니다. 상의 여유분을 2cm 더 두고 제작할 수 있으니 주문 시 요청사항에 남겨주세요.",
   },
   {
     id: "q02", productId: "p17", productName: "놋쇠 제기 세트 12점", author: "박**", secret: false,
@@ -372,7 +372,7 @@ export const homeSections = [
 ];
 
 export const storeSettings = {
-  shopName: "신명당",
+  shopName: "만신몰",
   domain: "sinmyeongdang.kr",
   phone: "02-1234-5678",
   email: "help@sinmyeongdang.kr",
