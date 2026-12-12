@@ -1,15 +1,20 @@
-import { useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, createFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { AlertCircle, Check, ChevronRight, Lock } from "lucide-react";
 import { toast } from "sonner";
 import { Image } from "@/components/ui/image";
 import { SHOP } from "@/lib/catalog";
-import { myCoupons } from "@/lib/content";
+import { createOrder } from "@/lib/api/orders";
+import { fetchCatalog } from "@/lib/api/products";
+import { fetchMyCoupons } from "@/lib/api/member";
 import { won } from "@/lib/format";
 import { useShop } from "@/lib/shopStore";
 
+const shopRoute = getRouteApi("/_shop");
+
 export const Route = createFileRoute("/_shop/checkout")({
   head: () => ({ meta: [{ title: "주문/결제 | 만신몰" }] }),
+  loader: () => fetchCatalog(),
   component: CheckoutPage,
 });
 
@@ -21,7 +26,21 @@ const payMethods = [
 
 function CheckoutPage() {
   const navigate = useNavigate();
-  const { cart, user, addOrder, removeItems } = useShop();
+  const { cart, user, removeItems, refreshOrders } = useShop();
+  const settings = shopRoute.useLoaderData().settings || {};
+  const { products } = Route.useLoaderData();
+  const shippingFee = settings.shippingFee ?? SHOP.shippingFee;
+  const freeShipping = settings.freeShipping ?? SHOP.freeShipping;
+  const stockByCode = new Map(products.map((product) => [product.code, product.stock]));
+  const [coupons, setCoupons] = useState([]);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchMyCoupons(user.id)
+      .then((list) => setCoupons(list.filter((item) => !item.used)))
+      .catch(() => setCoupons([]));
+  }, [user]);
   const [form, setForm] = useState({
     name: user?.name || "",
     phone: user?.phone || "",
@@ -40,9 +59,9 @@ function CheckoutPage() {
   const [errors, setErrors] = useState({});
 
   const subtotal = cart.reduce((sum, line) => sum + line.price * line.qty, 0);
-  const shipping = subtotal === 0 || subtotal >= SHOP.freeShipping ? 0 : SHOP.shippingFee;
-  const coupon = myCoupons.find((item) => item.id === form.coupon);
-  const couponDiscount = coupon
+  const shipping = subtotal === 0 || subtotal >= freeShipping ? 0 : shippingFee;
+  const coupon = coupons.find((item) => item.id === form.coupon);
+  const couponDiscount = coupon && subtotal >= (coupon.minOrder || 0)
     ? coupon.type === "fixed"
       ? coupon.value
       : Math.round((subtotal * coupon.value) / 100)
@@ -55,10 +74,13 @@ function CheckoutPage() {
     setErrors((prev) => ({ ...prev, [key]: undefined }));
   };
 
-  const submit = () => {
+  const submit = async () => {
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = "주문자 이름을 입력해 주세요.";
     if (!form.phone.trim()) nextErrors.phone = "연락처를 입력해 주세요.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+      nextErrors.email = "주문 조회에 쓸 이메일을 정확히 입력해 주세요.";
+    }
     if (!form.address.trim()) nextErrors.address = "배송 주소를 입력해 주세요.";
     if (!form.agreeTerms || !form.agreePrivacy) nextErrors.agree = "필수 약관에 동의해 주세요.";
     setErrors(nextErrors);
@@ -67,40 +89,50 @@ function CheckoutPage() {
       return;
     }
 
-    const now = new Date();
-    const orderNo = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(
-      now.getDate()
-    ).padStart(2, "0")}-${String(Math.floor(Math.random() * 9000) + 1000)}`;
+    // 재고보다 많은 수량은 주문할 수 없습니다.
+    const shortage = cart.find((line) => line.qty > (stockByCode.get(line.productId) ?? 0));
+    if (shortage) {
+      toast.error(`${shortage.name}의 재고가 부족합니다`);
+      return;
+    }
 
-    addOrder({
-      id: `local-${now.getTime()}`,
-      orderNo,
-      date: now.toISOString().slice(0, 10),
-      status: "paid",
-      member: form.name,
-      username: user?.email || "guest",
-      phone: form.phone,
-      payMethod: payMethods.find((method) => method.id === form.payMethod)?.label || "신용카드",
-      recipient: form.recipient || form.name,
-      address: `${form.zip ? `(${form.zip}) ` : ""}${form.address} ${form.addressDetail}`.trim(),
-      memo: form.memo,
-      items: cart.map((line) => ({
-        productId: line.productId,
-        name: line.name,
-        image: line.image,
-        option: line.option,
-        qty: line.qty,
-        price: line.price,
-      })),
-      shippingFee: shipping,
-      discount: couponDiscount + pointDiscount,
-      tracking: "",
-      courier: "",
-    });
+    setSubmitting(true);
+    try {
+      const { orderNo } = await createOrder({
+        userId: user?.id || null,
+        items: cart.map((line) => ({
+          productDbId: line.productDbId || null,
+          name: line.name,
+          image: line.image,
+          option: line.option,
+          qty: line.qty,
+          price: line.price,
+        })),
+        subtotal,
+        shippingFee: shipping,
+        discount: couponDiscount + pointDiscount,
+        couponId: coupon?.couponId || null,
+        couponDiscount,
+        pointsUsed: pointDiscount,
+        receiverName: form.recipient || form.name,
+        receiverPhone: form.phone,
+        zipcode: form.zip,
+        address1: form.address,
+        address2: form.addressDetail,
+        memo: form.memo,
+        payMethod: payMethods.find((method) => method.id === form.payMethod)?.label || "신용카드",
+        buyerEmail: form.email.trim(),
+      });
 
-    removeItems(cart.map((line) => line.key));
-    toast.success("주문이 접수되었습니다");
-    navigate({ to: "/order-complete", search: { orderNo } });
+      removeItems(cart.map((line) => line.key));
+      refreshOrders();
+      toast.success("주문이 접수되었습니다");
+      navigate({ to: "/order-complete", search: { orderNo } });
+    } catch (error) {
+      toast.error("주문을 저장하지 못했습니다", { description: error.message });
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   if (cart.length === 0) {
@@ -299,7 +331,7 @@ function CheckoutPage() {
               ))}
               <p className="flex items-center gap-1.5 pt-2 text-[10.5px] text-ink-muted">
                 <Lock size={11} />
-                실제 결제는 이루어지지 않는 데모 화면입니다.
+                카드 결제 연동 전이라, 접수된 주문은 관리자 확인 후 처리됩니다.
               </p>
             </div>
           </section>
@@ -389,8 +421,7 @@ function CheckoutPage() {
               className="h-10 w-full border border-line bg-white px-3 text-[11.5px] text-ink-soft focus:border-brand focus:outline-none"
             >
               <option value="">쿠폰 선택</option>
-              {myCoupons
-                .filter((item) => !item.used)
+              {coupons
                 .map((item) => (
                   <option key={item.id} value={item.id}>
                     {item.name} ({item.type === "fixed" ? won(item.value) : `${item.value}%`})
@@ -419,10 +450,11 @@ function CheckoutPage() {
           <button
             type="button"
             onClick={submit}
-            className="seal-button mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-[13.5px] font-bold text-white shadow-blue transition hover:bg-brand-dark"
+            disabled={submitting}
+            className="seal-button mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand py-4 text-[13.5px] font-bold text-white shadow-blue transition hover:bg-brand-dark disabled:opacity-60"
           >
             <Check size={15} />
-            {won(total)} 결제하기
+            {submitting ? "주문 저장 중…" : `${won(total)} 결제하기`}
           </button>
           <p className="mt-3 text-center text-[10.5px] leading-relaxed text-ink-muted">
             주문 내용과 배송 정보를 다시 확인해 주세요.
