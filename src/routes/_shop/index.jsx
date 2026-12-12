@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { products } from "@/lib/catalog";
+import { fetchCatalog } from "@/lib/api/products";
+import { fetchBanners, fetchHomeSections, fetchNotices, fetchReviews } from "@/lib/api/content";
+import { pickProducts } from "@/lib/productSort";
 import HeroSlider from "@/components/home/HeroSlider";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import BenefitStrip from "@/components/home/BenefitStrip";
@@ -22,55 +24,83 @@ export const Route = createFileRoute("/_shop/")({
       },
     ],
   }),
+  loader: async () => {
+    const [catalog, banners, notices, reviews, sections] = await Promise.all([
+      fetchCatalog(),
+      fetchBanners(),
+      fetchNotices(4),
+      fetchReviews({ limit: 3 }),
+      fetchHomeSections(),
+    ]);
+    return { ...catalog, banners, notices, reviews, sections };
+  },
   component: HomePage,
 });
 
 function HomePage() {
-  const best = products.filter((product) => product.best).slice(0, 8);
-  const newArrivals = products.filter((product) => product.newArrival).slice(0, 4);
-  const recommended = products.filter((product) => product.recommended).slice(0, 4);
-  const popular = [...products].sort((a, b) => b.sold - a.sold).slice(0, 4);
+  const { products, categories, banners, notices, reviews, sections } = Route.useLoaderData();
+  const visible = (id) => sections.find((section) => section.id === id)?.is_visible !== false;
+
+  const mainBanners = banners.filter((banner) => banner.placement === "main_top");
+
+  const best = pickProducts(products, "best", 8);
+  const newArrivals = pickProducts(products, "new", 4);
+  const recommendedPool = products.filter((product) => product.recommended);
+  const recommended = pickProducts(
+    recommendedPool.length ? recommendedPool : products,
+    "rating",
+    4
+  );
+  const popular = pickProducts(products, "popular", 4);
 
   return (
     <>
-      <HeroSlider />
-      <CategoryGrid />
+      <HeroSlider banners={mainBanners} />
+      <CategoryGrid categories={categories} />
       <BenefitStrip />
-      <ProductRail
-        eyebrow="베스트"
-        title="베스트 상품"
-        desc="의례의 자리에서 가장 많이 선택받은 물건들입니다."
-        items={best}
-        link="/products"
-      />
-      <PromoBlock />
-      <ProductRail
-        eyebrow="신상품"
-        title="신상품"
-        desc="새로 입고된 제구와 의례 용품을 먼저 만나보세요."
-        items={newArrivals}
-        link="/products"
-      />
+      {visible("best") && (
+        <ProductRail
+          eyebrow="베스트"
+          title="베스트 상품"
+          desc="의례의 자리에서 가장 많이 선택받은 물건들입니다."
+          items={best}
+          link="/products?sort=best"
+        />
+      )}
+      {visible("promo") && <PromoBlock banners={banners} />}
+      {visible("new") && (
+        <ProductRail
+          eyebrow="신상품"
+          title="신상품"
+          desc="새로 입고된 제구와 의례 용품을 먼저 만나보세요."
+          items={newArrivals}
+          link="/products"
+        />
+      )}
       <TraditionSection />
-      <CategoryTabs />
-      <ProductRail
-        eyebrow="추천"
-        title="추천 상품"
-        desc="만신몰이 의례의 흐름에 맞춰 고른 구성입니다."
-        items={recommended}
-        link="/products"
-      />
-      <ProductRail
-        eyebrow="인기"
-        title="인기 상품"
-        desc="최근 한 달 동안 가장 많이 찾은 상품입니다."
-        items={popular}
-        ranked
-        link="/products"
-      />
-      <ReviewSection />
+      <CategoryTabs categories={categories} products={products} />
+      {visible("recommend") && (
+        <ProductRail
+          eyebrow="추천"
+          title="추천 상품"
+          desc="만신몰이 의례의 흐름에 맞춰 고른 구성입니다."
+          items={recommended}
+          link="/products"
+        />
+      )}
+      {visible("popular") && (
+        <ProductRail
+          eyebrow="인기"
+          title="인기 상품"
+          desc="최근 한 달 동안 가장 많이 찾은 상품입니다."
+          items={popular}
+          ranked
+          link="/products"
+        />
+      )}
+      {visible("reviews") && <ReviewSection reviews={reviews} />}
       <CustomerTypeSection />
-      <NoticeSection />
+      {visible("notices") && <NoticeSection notices={notices} />}
     </>
   );
 }
