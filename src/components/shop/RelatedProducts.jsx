@@ -1,14 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { products } from "@/lib/catalog";
 import ProductCard from "@/components/shop/ProductCard";
 import SectionHead from "@/components/shop/SectionHead";
 
-export default function RelatedProducts({ product }) {
-  const related = products
-    .filter((item) => item.cat === product.cat && item.id !== product.id)
-    .slice(0, 4);
-  const fallback = products.filter((item) => item.id !== product.id).slice(0, 4);
-  const items = related.length >= 2 ? related : fallback;
+export default function RelatedProducts({ product, items: relatedItems = [] }) {
+  const items = relatedItems.filter((item) => item.id !== product.id).slice(0, 4);
+  if (!items.length) return null;
 
   return (
     <section className="mt-12 border-t border-line pt-10">
