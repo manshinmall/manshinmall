@@ -2,7 +2,8 @@ import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import SupportShell from "@/components/support/SupportShell";
-import { faqs } from "@/lib/content";
+import { fetchFaqs } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/_shop/support/faq")({
   head: () => ({ meta: [{ title: "자주 묻는 질문 | 만신몰" }] }),
@@ -10,9 +11,12 @@ export const Route = createFileRoute("/_shop/support/faq")({
 });
 
 function FaqPage() {
-  const categories = ["전체", ...Array.from(new Set(faqs.map((faq) => faq.category)))];
+  const { data: faqs } = useAsyncData(fetchFaqs, { initial: [] });
   const [category, setCategory] = useState("전체");
-  const [openId, setOpenId] = useState(faqs[0].id);
+  const [pickedId, setPickedId] = useState(null);
+  const openId = pickedId ?? faqs[0]?.id ?? null;
+
+  const categories = ["전체", ...Array.from(new Set(faqs.map((faq) => faq.category)))];
   const list = category === "전체" ? faqs : faqs.filter((faq) => faq.category === category);
 
   return (
@@ -45,7 +49,7 @@ function FaqPage() {
             <li key={faq.id} className="border-b border-line">
               <button
                 type="button"
-                onClick={() => setOpenId(open ? null : faq.id)}
+                onClick={() => setPickedId(open ? null : faq.id)}
                 aria-expanded={open}
                 className="flex w-full items-start gap-3 py-4 text-left"
               >
