@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronRight, Clock } from "lucide-react";
-import { notices } from "@/lib/content";
 import { SHOP } from "@/lib/catalog";
 
-export default function NoticeSection() {
+export default function NoticeSection({ notices = [] }) {
   return (
     <section className="container-page pb-14 pt-2 lg:pb-20">
       <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
