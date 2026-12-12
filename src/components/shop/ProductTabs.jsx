@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, getRouteApi } from "@tanstack/react-router";
 import { Lock, PenLine, Star } from "lucide-react";
 import { Image } from "@/components/ui/image";
-import { inquiries, reviews } from "@/lib/content";
 import { SHOP } from "@/lib/catalog";
 import { won } from "@/lib/format";
 
@@ -13,10 +12,13 @@ const tabs = [
   { id: "review", label: "고객후기" },
 ];
 
-export default function ProductTabs({ product }) {
+const shopRoute = getRouteApi("/_shop");
+
+export default function ProductTabs({ product, reviews: productReviews = [], inquiries: productInquiries = [] }) {
   const [active, setActive] = useState("info");
-  const productReviews = reviews.filter((review) => review.productId === product.id);
-  const productInquiries = inquiries.filter((inquiry) => inquiry.productId === product.id);
+  const settings = shopRoute.useLoaderData().settings || {};
+  const shippingFee = settings.shippingFee ?? SHOP.shippingFee;
+  const freeShipping = settings.freeShipping ?? SHOP.freeShipping;
 
   return (
     <section className="mt-14">
@@ -56,9 +58,9 @@ export default function ProductTabs({ product }) {
                   ["제조사", product.maker],
                   ["원산지", product.origin],
                   ["상품코드", product.code],
-                  ["카테고리", `${product.cat === "etc" ? "기타" : product.sub}`],
+                  ["카테고리", product.cat === "etc" ? "기타" : product.sub || product.catName || ""],
                   ["구성", product.options.map((option) => option.name).join(" · ")],
-                  ["배송비", `${won(SHOP.shippingFee)} (${won(SHOP.freeShipping)} 이상 무료)`],
+                  ["배송비", `${won(shippingFee)} (${won(freeShipping)} 이상 무료)`],
                 ].map(([label, value]) => (
                   <tr key={label} className="border-b border-line last:border-0">
                     <th className="w-32 bg-hanji-soft px-4 py-3 text-left font-medium text-ink-muted">{label}</th>
@@ -76,8 +78,8 @@ export default function ProductTabs({ product }) {
               <h3 className="mb-1.5 text-[14px] font-bold text-ink">배송 안내</h3>
               <p>
                 평일 오후 2시 이전 결제 건은 당일 출고됩니다. 제작이 필요한 무복과 신상은 7~14일이
-                소요되며, 입고 일정은 문자로 안내드립니다. 배송비는 {won(SHOP.shippingFee)}이며{" "}
-                {won(SHOP.freeShipping)} 이상 구매 시 무료입니다.
+                소요되며, 입고 일정은 문자로 안내드립니다. 배송비는 {won(shippingFee)}이며{" "}
+                {won(freeShipping)} 이상 구매 시 무료입니다.
               </p>
             </div>
             <div className="rounded-2xl bg-hanji-soft p-5">
