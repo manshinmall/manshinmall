@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import SupportShell from "@/components/support/SupportShell";
-import { notices } from "@/lib/content";
+import { fetchNotices } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/_shop/support/notices")({
   head: () => ({ meta: [{ title: "공지사항 | 만신몰" }] }),
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/_shop/support/notices")({
 
 function NoticesPage() {
   const [keyword, setKeyword] = useState("");
+  const { data: notices } = useAsyncData(fetchNotices, { initial: [] });
+
   const list = notices.filter((notice) => notice.title.includes(keyword.trim()));
 
   return (
