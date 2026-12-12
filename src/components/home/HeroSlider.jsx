@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
-import { heroBanners } from "@/lib/catalog";
-
-export default function HeroSlider() {
+export default function HeroSlider({ banners = [] }) {
+  const heroBanners = banners;
   const [index, setIndex] = useState(0);
   const total = heroBanners.length;
 
   useEffect(() => {
+    if (!total) return undefined;
     const timer = setInterval(() => setIndex((i) => (i + 1) % total), 7000);
     return () => clearInterval(timer);
   }, [total]);
+
+  if (!total) return null;
 
   const go = (next) => setIndex((next + total) % total);
 
