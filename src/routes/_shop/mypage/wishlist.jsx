@@ -1,13 +1,15 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import ProductCard from "@/components/shop/ProductCard";
-import { products } from "@/lib/catalog";
+import { fetchCatalog } from "@/lib/api/products";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/mypage/wishlist")({
+  loader: () => fetchCatalog(),
   component: WishlistPage,
 });
 
 function WishlistPage() {
+  const { products } = Route.useLoaderData();
   const { wishlist } = useShop();
   const items = products.filter((product) => wishlist.includes(product.id));
 
