@@ -1,17 +1,23 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
-import { categories, products } from "@/lib/catalog";
 import ProductCard from "@/components/shop/ProductCard";
 import SectionHead from "@/components/shop/SectionHead";
+import { pickProducts } from "@/lib/productSort";
 
 const tabSlugs = ["clothing", "fans", "tableware", "decorations", "instruments"];
 
-export default function CategoryTabs() {
-  const [active, setActive] = useState(tabSlugs[0]);
+export default function CategoryTabs({ categories = [], products = [] }) {
   const tabs = categories.filter((category) => tabSlugs.includes(category.slug));
-  const items = products.filter((product) => product.cat === active).slice(0, 4);
+  const [active, setActive] = useState(tabs[0]?.slug || tabSlugs[0]);
+  const items = pickProducts(
+    products.filter((product) => product.cat === active),
+    "best",
+    4
+  );
   const current = categories.find((category) => category.slug === active);
+
+  if (!tabs.length || !current) return null;
 
   return (
     <section className="bg-hanji-soft py-9 lg:py-12">
