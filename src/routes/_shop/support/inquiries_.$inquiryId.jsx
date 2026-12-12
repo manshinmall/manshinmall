@@ -1,20 +1,20 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import SupportShell from "@/components/support/SupportShell";
-import { inquiries } from "@/lib/content";
+import { fetchInquiry } from "@/lib/api/content";
 
 export const Route = createFileRoute("/_shop/support/inquiries_/$inquiryId")({
+  loader: ({ params }) => fetchInquiry(params.inquiryId),
   component: InquiryDetailPage,
 });
 
 function InquiryDetailPage() {
-  const { inquiryId } = Route.useParams();
-  const inquiry = inquiries.find((item) => item.id === inquiryId);
+  const inquiry = Route.useLoaderData();
 
   if (!inquiry) {
     return (
       <SupportShell eyebrow="Q&A" title="상품 문의">
         <p className="border border-line bg-white py-20 text-center text-[12.5px] text-ink-muted">
-          삭제되었거나 존재하지 않는 문의입니다.
+          삭제되었거나 존재하지 않는 문의입니다. 비밀글은 작성자만 볼 수 있습니다.
         </p>
       </SupportShell>
     );
@@ -28,15 +28,18 @@ function InquiryDetailPage() {
             <span className="border border-line px-2 py-0.5">{inquiry.status === "answered" ? "답변완료" : "답변대기"}</span>
             <span>{inquiry.author}</span>
             <span>{inquiry.date}</span>
+            {inquiry.category && <span>· {inquiry.category}</span>}
           </div>
           <h2 className="mt-3 font-display text-[19px] text-ink">{inquiry.title}</h2>
-          <Link
-            to="/products/$productId"
-            params={{ productId: inquiry.productId }}
-            className="mt-2 inline-block text-[11.5px] text-ink-muted underline underline-offset-2 hover:text-crimson"
-          >
-            {inquiry.productName}
-          </Link>
+          {inquiry.productId && (
+            <Link
+              to="/products/$productId"
+              params={{ productId: inquiry.productId }}
+              className="mt-2 inline-block text-[11.5px] text-ink-muted underline underline-offset-2 hover:text-crimson"
+            >
+              {inquiry.productName}
+            </Link>
+          )}
         </header>
 
         <div className="whitespace-pre-line border-b border-line py-6 text-[13px] leading-[1.9] text-ink-soft">
