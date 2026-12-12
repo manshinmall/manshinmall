@@ -1,41 +1,50 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { ChevronDown, ChevronUp, Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { categories as seed } from "@/lib/catalog";
+import { deleteCategory, saveCategory } from "@/lib/api/admin";
+import { fetchCatalog } from "@/lib/api/products";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/categories")({
   component: AdminCategoriesPage,
 });
 
 function AdminCategoriesPage() {
-  const [tree, setTree] = useState(() =>
-    seed.map((category) => ({ slug: category.slug, name: category.name, visible: true, subs: [...category.subs] }))
-  );
+  const loadTree = () =>
+    fetchCatalog().then(({ categories }) =>
+      categories.map((category) => ({ slug: category.slug, name: category.name, subs: [...category.subs] }))
+    );
+  const { data: tree, setData: setTree, reload } = useAsyncData(loadTree, {
+    initial: [],
+    errorMessage: "카테고리를 불러오지 못했습니다",
+  });
   const [newMain, setNewMain] = useState("");
-  const [newSub, setNewSub] = useState({});
 
-  const move = (index, direction) => {
-    const next = [...tree];
-    const target = index + direction;
-    if (target < 0 || target >= next.length) return;
-    [next[index], next[target]] = [next[target], next[index]];
-    setTree(next);
-  };
-
-  const addMain = () => {
+  const addMain = async () => {
     if (!newMain.trim()) return toast.error("카테고리명을 입력해 주세요");
-    setTree((prev) => [...prev, { slug: `c${Date.now()}`, name: newMain.trim(), visible: true, subs: [] }]);
-    setNewMain("");
-    toast.success("카테고리를 추가했습니다");
+    const slug = `c${Date.now()}`;
+    try {
+      await saveCategory({ slug, name: newMain.trim(), sortOrder: tree.length });
+      setNewMain("");
+      await reload();
+      toast.success("카테고리를 추가했습니다");
+    } catch (error) {
+      toast.error("카테고리 추가에 실패했습니다", { description: error.message });
+    }
   };
 
-  const addSub = (slug) => {
-    const value = (newSub[slug] || "").trim();
-    if (!value) return toast.error("하위 카테고리명을 입력해 주세요");
-    setTree((prev) => prev.map((item) => (item.slug === slug ? { ...item, subs: [...item.subs, value] } : item)));
-    setNewSub((prev) => ({ ...prev, [slug]: "" }));
+  const removeMain = async (slug) => {
+    try {
+      await deleteCategory(slug);
+      await reload();
+      toast.success("카테고리를 삭제했습니다");
+    } catch (error) {
+      toast.error("카테고리를 삭제하지 못했습니다", {
+        description: "해당 카테고리에 상품이 있으면 먼저 상품을 옮기거나 삭제해야 합니다.",
+      });
+    }
   };
 
   return (
@@ -72,30 +81,9 @@ function AdminCategoriesPage() {
               <p className="text-[12.5px] font-medium text-ink">{category.name}</p>
               <span className="text-[10px] text-ink-muted">하위 {category.subs.length}개</span>
               <div className="ml-auto flex items-center gap-1.5">
-                <button type="button" onClick={() => move(index, -1)} aria-label="위로" className="text-ink-muted hover:text-ink">
-                  <ChevronUp size={14} />
-                </button>
-                <button type="button" onClick={() => move(index, 1)} aria-label="아래로" className="text-ink-muted hover:text-ink">
-                  <ChevronDown size={14} />
-                </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    setTree((prev) =>
-                      prev.map((item) => (item.slug === category.slug ? { ...item, visible: !item.visible } : item))
-                    )
-                  }
-                  aria-label="노출 전환"
-                  className="text-ink-muted hover:text-ink"
-                >
-                  {category.visible ? <Eye size={14} /> : <EyeOff size={14} />}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTree((prev) => prev.filter((item) => item.slug !== category.slug));
-                    toast.success("카테고리를 삭제했습니다");
-                  }}
+                  onClick={() => removeMain(category.slug)}
                   aria-label="삭제"
                   className="text-ink-muted hover:text-crimson"
                 >
@@ -107,43 +95,14 @@ function AdminCategoriesPage() {
               {category.subs.map((sub) => (
                 <span
                   key={sub}
-                  className="flex items-center gap-1.5 rounded border border-[#E5E8EB] bg-[#FAFAFA] px-2.5 py-1 text-[11px] text-ink-soft"
+                  className="rounded border border-[#E5E8EB] bg-[#FAFAFA] px-2.5 py-1 text-[11px] text-ink-soft"
                 >
                   {sub}
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setTree((prev) =>
-                        prev.map((item) =>
-                          item.slug === category.slug
-                            ? { ...item, subs: item.subs.filter((value) => value !== sub) }
-                            : item
-                        )
-                      )
-                    }
-                    aria-label={`${sub} 삭제`}
-                    className="text-ink-muted hover:text-crimson"
-                  >
-                    <Trash2 size={10} />
-                  </button>
                 </span>
               ))}
-              <div className="flex items-center gap-1">
-                <input
-                  value={newSub[category.slug] || ""}
-                  onChange={(event) => setNewSub((prev) => ({ ...prev, [category.slug]: event.target.value }))}
-                  placeholder="하위 카테고리"
-                  className="h-7 w-32 rounded border border-[#E5E8EB] px-2 text-[10.5px] focus:border-gilt focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => addSub(category.slug)}
-                  aria-label="하위 카테고리 추가"
-                  className="flex h-7 w-7 items-center justify-center rounded border border-[#E5E8EB] text-ink-muted hover:border-ink"
-                >
-                  <Plus size={11} />
-                </button>
-              </div>
+              <span className="text-[10px] text-ink-muted">
+                하위 카테고리는 상품 등록 화면에서 추가합니다.
+              </span>
             </div>
           </div>
         ))}
