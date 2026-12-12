@@ -35,7 +35,7 @@ function TrackingPage() {
           <option value="">주문을 선택해 주세요</option>
           {trackable.map((item) => (
             <option key={item.id} value={item.id}>
-              {item.orderNo} · {item.items[0].name}
+              {item.orderNo} · {item.items[0]?.name || "상품 정보 없음"}
             </option>
           ))}
         </select>
