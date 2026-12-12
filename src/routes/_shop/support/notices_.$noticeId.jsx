@@ -1,7 +1,9 @@
+import { useEffect } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import SupportShell from "@/components/support/SupportShell";
-import { notices } from "@/lib/content";
+import { fetchNotices, increaseNoticeView } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/_shop/support/notices_/$noticeId")({
   component: NoticeDetailPage,
@@ -9,8 +11,33 @@ export const Route = createFileRoute("/_shop/support/notices_/$noticeId")({
 
 function NoticeDetailPage() {
   const { noticeId } = Route.useParams();
-  const index = notices.findIndex((notice) => notice.id === noticeId);
+  const { data: notices, loading } = useAsyncData(fetchNotices, { initial: [] });
+
+  const index = notices.findIndex((item) => item.id === noticeId);
   const notice = notices[index];
+
+  // 공지 조회수는 브라우저 세션에서 한 번만 올립니다.
+  useEffect(() => {
+    if (!notice?.id) return;
+    const key = `notice-viewed:${notice.id}`;
+    try {
+      if (window.sessionStorage.getItem(key)) return;
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      // 저장할 수 없어도 조회는 계속합니다.
+    }
+    increaseNoticeView(notice.id).catch(() => {});
+  }, [notice?.id]);
+
+  if (loading) {
+    return (
+      <SupportShell eyebrow="NOTICE" title="공지사항">
+        <p className="border border-line bg-white py-20 text-center text-[12.5px] text-ink-muted">
+          불러오는 중입니다.
+        </p>
+      </SupportShell>
+    );
+  }
 
   if (!notice) {
     return (
