@@ -1,14 +1,18 @@
 import { useState } from "react";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Link, createFileRoute, getRouteApi, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ShoppingBag, Trash2 } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import QuantityStepper from "@/components/shop/QuantityStepper";
 import { SHOP } from "@/lib/catalog";
+import { fetchCatalog } from "@/lib/api/products";
 import { won } from "@/lib/format";
 import { useShop } from "@/lib/shopStore";
 
+const shopRoute = getRouteApi("/_shop");
+
 export const Route = createFileRoute("/_shop/cart")({
   head: () => ({ meta: [{ title: "장바구니 | 만신몰" }] }),
+  loader: () => fetchCatalog(),
   component: CartPage,
 });
 
@@ -16,10 +20,16 @@ function CartPage() {
   const navigate = useNavigate();
   const { cart, setQty, removeItem, removeItems } = useShop();
   const [excluded, setExcluded] = useState([]);
+  const settings = shopRoute.useLoaderData().settings || {};
+  const { products } = Route.useLoaderData();
+  const stockByCode = new Map(products.map((product) => [product.code, product.stock]));
+  const stockOf = (line) => stockByCode.get(line.productId) ?? 0;
 
   const selectedLines = cart.filter((line) => !excluded.includes(line.key));
   const selectedTotal = selectedLines.reduce((sum, line) => sum + line.price * line.qty, 0);
-  const shipping = selectedTotal === 0 || selectedTotal >= SHOP.freeShipping ? 0 : SHOP.shippingFee;
+  const shippingFee = settings.shippingFee ?? SHOP.shippingFee;
+  const freeShipping = settings.freeShipping ?? SHOP.freeShipping;
+  const shipping = selectedTotal === 0 || selectedTotal >= freeShipping ? 0 : shippingFee;
   const allSelected = cart.length > 0 && excluded.length === 0;
 
   const toggle = (key) => {
@@ -103,12 +113,16 @@ function CartPage() {
                         {line.name}
                       </Link>
                       <p className="mt-1 text-[11px] text-ink-muted">{line.option}</p>
+                      {stockOf(line) <= 0 && (
+                        <p className="mt-1 text-[11px] font-medium text-crimson">품절 · 주문할 수 없습니다</p>
+                      )}
                       <p className="mt-1 text-[12px] text-ink-soft">{won(line.price)}</p>
                     </div>
                     <div className="flex items-center justify-between gap-4 sm:justify-end">
                       <QuantityStepper
                         value={line.qty}
-                        onChange={(qty) => setQty(line.key, qty)}
+                        onChange={(qty) => setQty(line.key, Math.min(qty, Math.max(1, stockOf(line))))}
+                        max={Math.max(1, stockOf(line))}
                         size="sm"
                       />
                       <span className="w-24 text-right text-[13px] font-medium text-ink">
@@ -159,11 +173,6 @@ function CartPage() {
               <dt className="text-ink-muted">배송비</dt>
               <dd className="text-ink">{shipping === 0 ? "무료" : won(shipping)}</dd>
             </div>
-            {selectedTotal > 0 && selectedTotal < SHOP.freeShipping && (
-              <p className="rounded-lg bg-brand-pale px-3 py-2 text-[11px] text-brand-dark">
-                {won(SHOP.freeShipping - selectedTotal)} 더 담으면 무료배송입니다.
-              </p>
-            )}
           </dl>
           <div className="mt-5 flex items-baseline justify-between border-t border-line pt-4">
             <span className="text-[12px] text-ink-muted">총 결제 금액</span>
