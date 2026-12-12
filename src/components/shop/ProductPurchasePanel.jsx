@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, PackageCheck, RotateCcw, ShoppingBag, Star, Truck } from "lucide-react";
+import { Heart, PackageCheck, RotateCcw, ShoppingBag, Star } from "lucide-react";
 import { toast } from "sonner";
 import QuantityStepper from "@/components/shop/QuantityStepper";
 import { discountRate, won } from "@/lib/format";
@@ -117,10 +117,16 @@ export default function ProductPurchasePanel({ product }) {
         ))}
       </div>
 
-      <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
-        <span className="text-[12px] font-semibold text-ink">수량</span>
-        <QuantityStepper value={qty} onChange={setQty} max={Math.max(1, product.stock)} />
-      </div>
+      {product.stock <= 0 ? (
+        <p className="mt-5 border border-line bg-hanji-soft px-4 py-3 text-[12px] text-crimson">
+          품절된 상품입니다. 입고 알림은 고객센터로 문의해 주세요.
+        </p>
+      ) : (
+        <div className="mt-6 flex items-center justify-between border-t border-line pt-5">
+          <span className="text-[12px] font-semibold text-ink">수량</span>
+          <QuantityStepper value={qty} onChange={setQty} max={Math.max(1, product.stock)} />
+        </div>
+      )}
 
       <div className="mt-4 flex items-baseline justify-between rounded-2xl bg-brand-pale px-5 py-4">
         <span className="text-[12.5px] font-medium text-ink-soft">총 상품 금액</span>
@@ -142,7 +148,8 @@ export default function ProductPurchasePanel({ product }) {
         <button
           type="button"
           onClick={handleAdd}
-          className="press flex h-13 flex-1 items-center justify-center gap-2 rounded-xl border border-brand/30 bg-white text-[13.5px] font-semibold text-brand transition hover:bg-brand-light"
+          disabled={product.stock <= 0}
+          className="press flex h-13 flex-1 items-center justify-center gap-2 rounded-xl border border-brand/30 bg-white text-[13.5px] font-semibold text-brand transition hover:bg-brand-light disabled:border-line disabled:text-ink-muted"
           style={{ height: "3.25rem" }}
         >
           <ShoppingBag size={16} />
@@ -151,18 +158,15 @@ export default function ProductPurchasePanel({ product }) {
         <button
           type="button"
           onClick={handleBuyNow}
-          className="seal-button flex h-13 flex-[1.2] items-center justify-center rounded-xl bg-brand text-[13.5px] font-bold text-white shadow-blue transition hover:bg-brand-dark"
+          disabled={product.stock <= 0}
+          className="seal-button flex h-13 flex-[1.2] items-center justify-center rounded-xl bg-brand text-[13.5px] font-bold text-white shadow-blue transition hover:bg-brand-dark disabled:bg-line disabled:text-ink-muted disabled:shadow-none"
           style={{ height: "3.25rem" }}
         >
-          바로 구매
+          {product.stock <= 0 ? "품절" : "바로 구매"}
         </button>
       </div>
 
       <ul className="mt-6 space-y-2.5 rounded-2xl bg-hanji-soft p-4 text-[11.5px] text-ink-soft">
-        <li className="flex items-center gap-2">
-          <Truck size={14} className="text-brand" />
-          {won(SHOP.freeShipping)} 이상 구매 시 무료배송 (기본 {won(SHOP.shippingFee)})
-        </li>
         <li className="flex items-center gap-2">
           <PackageCheck size={14} className="text-brand" />
           평일 오후 2시 이전 결제 시 당일 출고 (제작 상품 제외)
