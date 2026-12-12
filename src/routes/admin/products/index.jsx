@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Eye, EyeOff, Pencil, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { Image } from "@/components/ui/image";
-import { categories } from "@/lib/catalog";
+import { fetchCatalog } from "@/lib/api/products";
+import { deleteProducts, setProductActive } from "@/lib/api/admin";
 import { won } from "@/lib/format";
 import { useShop } from "@/lib/shopStore";
 
@@ -13,7 +14,14 @@ export const Route = createFileRoute("/admin/products/")({
 });
 
 function AdminProductsPage() {
-  const { adminProducts, setAdminProducts } = useShop();
+  const { adminProducts, refreshAdminProducts } = useShop();
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    fetchCatalog()
+      .then(({ categories: list }) => setCategories(list))
+      .catch(() => setCategories([]));
+  }, []);
   const [keyword, setKeyword] = useState("");
   const [category, setCategory] = useState("all");
   const [status, setStatus] = useState("all");
@@ -40,18 +48,28 @@ function AdminProductsPage() {
     setSelected((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
-  const removeSelected = () => {
+  const removeSelected = async () => {
     if (selected.length === 0) return toast.error("삭제할 상품을 선택해 주세요");
-    setAdminProducts((prev) => prev.filter((product) => !selected.includes(product.id)));
-    toast.success(`${selected.length}개 상품을 삭제했습니다`);
-    setSelected([]);
+    try {
+      await deleteProducts(selected);
+      await refreshAdminProducts();
+      toast.success(`${selected.length}개 상품을 삭제했습니다`);
+      setSelected([]);
+    } catch (error) {
+      toast.error("삭제에 실패했습니다", { description: error.message });
+    }
   };
 
-  const toggleVisible = (id) => {
-    setAdminProducts((prev) =>
-      prev.map((product) => (product.id === id ? { ...product, hidden: !product.hidden } : product))
-    );
-    toast.success("전시 상태를 변경했습니다");
+  const toggleVisible = async (id) => {
+    const product = adminProducts.find((item) => item.id === id);
+    if (!product) return;
+    try {
+      await setProductActive(id, Boolean(product.hidden));
+      await refreshAdminProducts();
+      toast.success("전시 상태를 변경했습니다");
+    } catch (error) {
+      toast.error("변경에 실패했습니다", { description: error.message });
+    }
   };
 
   return (
@@ -179,7 +197,7 @@ function AdminProductsPage() {
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 text-ink-muted">{product.sub || product.cat}</td>
+                  <td className="py-3 text-ink-muted">{product.sub || product.catName}</td>
                   <td className="py-3 text-right text-ink">{won(product.price)}</td>
                   <td className={`py-3 text-right ${product.stock <= 5 ? "text-crimson" : "text-ink"}`}>
                     {product.stock}
@@ -217,9 +235,14 @@ function AdminProductsPage() {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => {
-                          setAdminProducts((prev) => prev.filter((item) => item.id !== product.id));
-                          toast.success("상품을 삭제했습니다");
+                        onClick={async () => {
+                          try {
+                            await deleteProducts([product.id]);
+                            await refreshAdminProducts();
+                            toast.success("상품을 삭제했습니다");
+                          } catch (error) {
+                            toast.error("삭제에 실패했습니다", { description: error.message });
+                          }
                         }}
                         aria-label="삭제"
                         className="text-ink-muted hover:text-crimson"
