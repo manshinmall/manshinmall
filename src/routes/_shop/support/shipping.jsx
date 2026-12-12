@@ -1,4 +1,4 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, getRouteApi } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import SupportShell from "@/components/support/SupportShell";
 import { SHOP } from "@/lib/catalog";
@@ -9,11 +9,13 @@ export const Route = createFileRoute("/_shop/support/shipping")({
   component: ShippingPage,
 });
 
-const sections = [
+const shopRoute = getRouteApi("/_shop");
+
+const buildSections = (shippingFee, freeShipping) => [
   {
     title: "배송 안내",
     items: [
-      `배송비는 ${won(SHOP.shippingFee)}이며, ${won(SHOP.freeShipping)} 이상 구매 시 무료입니다.`,
+      `배송비는 ${won(shippingFee)}이며, ${won(freeShipping)} 이상 구매 시 무료입니다.`,
       "평일 오후 2시 이전 결제 건은 당일 출고되며, 이후 주문은 다음 영업일에 출고됩니다.",
       "제작이 필요한 무복과 신상은 7~14일이 소요되며, 입고 일정을 문자로 안내드립니다.",
       "제주 및 도서산간 지역은 추가 배송비 3,000원이 발생할 수 있습니다.",
@@ -39,6 +41,12 @@ const sections = [
 ];
 
 function ShippingPage() {
+  const settings = shopRoute.useLoaderData().settings || {};
+  const sections = buildSections(
+    settings.shippingFee ?? SHOP.shippingFee,
+    settings.freeShipping ?? SHOP.freeShipping
+  );
+
   return (
     <SupportShell
       eyebrow="GUIDE"
