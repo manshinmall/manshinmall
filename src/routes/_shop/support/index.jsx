@@ -2,7 +2,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Clock, Mail, MessageCircle, Phone, Truck } from "lucide-react";
 import SupportNav from "@/components/support/SupportNav";
 import { SHOP } from "@/lib/catalog";
-import { faqs, notices } from "@/lib/content";
+import { fetchFaqs, fetchNotices } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/_shop/support/")({
   head: () => ({ meta: [{ title: "고객센터 | 만신몰" }] }),
@@ -17,6 +18,9 @@ const channels = [
 ];
 
 export default function SupportPage() {
+  const { data: notices } = useAsyncData(() => fetchNotices(5), { initial: [] });
+  const { data: faqs } = useAsyncData(fetchFaqs, { initial: [] });
+
   return (
     <div className="container-page py-8 lg:py-12">
       <div className="border-b border-line pb-6">
