@@ -1,9 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
-import { reviews } from "@/lib/content";
 import SectionHead from "@/components/shop/SectionHead";
 
-export default function ReviewSection() {
+export default function ReviewSection({ reviews = [] }) {
+  if (!reviews.length) return null;
   return (
     <section className="container-page py-9 lg:py-12">
       <SectionHead
