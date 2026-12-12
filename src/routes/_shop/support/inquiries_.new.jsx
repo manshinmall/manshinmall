@@ -2,37 +2,63 @@ import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import SupportShell from "@/components/support/SupportShell";
-import { products } from "@/lib/catalog";
+import { fetchCatalog } from "@/lib/api/products";
+import { createInquiry } from "@/lib/api/content";
+import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/support/inquiries_/new")({
   validateSearch: (search) => ({ product: search.product }),
   head: () => ({ meta: [{ title: "상품 문의 작성 | 만신몰" }] }),
+  loader: () => fetchCatalog(),
   component: InquiryNewPage,
 });
 
 function InquiryNewPage() {
   const navigate = useNavigate();
+  const { products } = Route.useLoaderData();
   const { product } = Route.useSearch();
+  const { user } = useShop();
   const [form, setForm] = useState({
     productId: product || "",
     category: "상품",
+    author: "",
     title: "",
     body: "",
     secret: false,
   });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const update = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     setError("");
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!form.productId) return setError("문의할 상품을 선택해 주세요.");
+    if (!user && !form.author.trim()) return setError("이름을 입력해 주세요.");
     if (!form.title.trim()) return setError("제목을 입력해 주세요.");
     if (form.body.trim().length < 5) return setError("내용을 5자 이상 입력해 주세요.");
-    toast.success("문의가 접수되었습니다", { description: "답변은 순차적으로 등록됩니다." });
-    navigate({ to: "/support/inquiries" });
+
+    setSubmitting(true);
+    try {
+      await createInquiry({
+        productCode: form.productId,
+        userId: user?.id || null,
+        authorName: user?.name || form.author.trim(),
+        email: user?.email || "",
+        category: form.category,
+        title: form.title.trim(),
+        body: form.body.trim(),
+        isSecret: form.secret,
+      });
+      toast.success("문의가 접수되었습니다", { description: "답변은 순차적으로 등록됩니다." });
+      navigate({ to: "/support/inquiries" });
+    } catch (err) {
+      setError(err.message || "문의를 저장하지 못했습니다.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -79,6 +105,21 @@ function InquiryNewPage() {
             ))}
           </div>
         </div>
+
+        {!user && (
+          <div>
+            <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="author">
+              이름 *
+            </label>
+            <input
+              id="author"
+              value={form.author}
+              onChange={(event) => update("author", event.target.value)}
+              className={inputClass}
+              placeholder="문의하시는 분 이름"
+            />
+          </div>
+        )}
 
         <div>
           <label className="mb-1.5 block text-[11px] text-ink-muted" htmlFor="title">
@@ -130,9 +171,10 @@ function InquiryNewPage() {
           <button
             type="button"
             onClick={submit}
-            className="bg-brand px-6 py-2.5 text-[12px] text-hanji transition hover:bg-crimson"
+            disabled={submitting}
+            className="bg-brand px-6 py-2.5 text-[12px] text-hanji transition hover:bg-crimson disabled:opacity-60"
           >
-            문의 등록
+            {submitting ? "저장 중…" : "문의 등록"}
           </button>
         </div>
       </div>
