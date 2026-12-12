@@ -3,6 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import MySection from "@/components/mypage/MySection";
+import { changePassword } from "@/lib/api/member";
 
 export const Route = createFileRoute("/_shop/mypage/password")({
   component: PasswordPage,
@@ -11,19 +12,28 @@ export const Route = createFileRoute("/_shop/mypage/password")({
 function PasswordPage() {
   const [form, setForm] = useState({ current: "", next: "", confirm: "" });
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
   const update = (key, value) => {
     setForm((prev) => ({ ...prev, [key]: value }));
     setError("");
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!form.current) return setError("현재 비밀번호를 입력해 주세요.");
     if (form.next.length < 8) return setError("새 비밀번호는 8자 이상이어야 합니다.");
     if (form.next !== form.confirm) return setError("새 비밀번호가 일치하지 않습니다.");
     setError("");
-    setForm({ current: "", next: "", confirm: "" });
-    toast.success("비밀번호를 변경했습니다");
+    setSubmitting(true);
+    try {
+      await changePassword(form.current, form.next);
+      setForm({ current: "", next: "", confirm: "" });
+      toast.success("비밀번호를 변경했습니다");
+    } catch (err) {
+      setError(err?.message || "비밀번호를 변경하지 못했습니다.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputClass =
@@ -77,9 +87,10 @@ function PasswordPage() {
         <button
           type="button"
           onClick={submit}
-          className="bg-brand px-6 py-3 text-[12px] text-hanji transition hover:bg-crimson"
+          disabled={submitting}
+          className="bg-brand px-6 py-3 text-[12px] text-hanji transition hover:bg-crimson disabled:bg-line disabled:text-ink-muted"
         >
-          비밀번호 변경
+          {submitting ? "변경 중…" : "비밀번호 변경"}
         </button>
       </div>
     </MySection>
