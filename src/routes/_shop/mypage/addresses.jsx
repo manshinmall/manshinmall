@@ -1,29 +1,56 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import MySection from "@/components/mypage/MySection";
+import { deleteAddress, fetchAddresses, saveAddress } from "@/lib/api/orders";
+import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/mypage/addresses")({
   component: AddressesPage,
 });
 
-const initial = [
-  { id: "a1", name: "이서연", phone: "010-2345-6789", address: "서울특별시 종로구 북촌로 12, 2층", isDefault: true },
-  { id: "a2", name: "이서연", phone: "010-2345-6789", address: "서울특별시 마포구 양화로 45, 101호", isDefault: false },
-];
-
 function AddressesPage() {
-  const [list, setList] = useState(initial);
+  const { user } = useShop();
+  const [list, setList] = useState([]);
   const [open, setOpen] = useState(false);
-  const [form, setForm] = useState({ name: "", phone: "", address: "" });
+  const [form, setForm] = useState({ name: "", phone: "", zipcode: "", address: "", addressDetail: "" });
 
-  const save = () => {
+  const load = useCallback(async () => {
+    if (!user) return;
+    try {
+      setList(await fetchAddresses(user.id));
+    } catch (error) {
+      toast.error("배송지를 불러오지 못했습니다", { description: error.message });
+    }
+  }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const save = async () => {
+    if (!user) return toast.error("로그인 후 이용할 수 있습니다");
     if (!form.name.trim() || !form.address.trim()) return toast.error("이름과 주소를 입력해 주세요");
-    setList((prev) => [...prev, { id: `a${prev.length + 1}`, ...form, isDefault: false }]);
-    setForm({ name: "", phone: "", address: "" });
-    setOpen(false);
-    toast.success("배송지를 추가했습니다");
+    try {
+      await saveAddress(user.id, form);
+      await load();
+      setForm({ name: "", phone: "", zipcode: "", address: "", addressDetail: "" });
+      setOpen(false);
+      toast.success("배송지를 추가했습니다");
+    } catch (error) {
+      toast.error("저장에 실패했습니다", { description: error.message });
+    }
+  };
+
+  const remove = async (id) => {
+    try {
+      await deleteAddress(id);
+      setList((prev) => prev.filter((item) => item.id !== id));
+      toast.success("배송지를 삭제했습니다");
+    } catch (error) {
+      toast.error("삭제에 실패했습니다", { description: error.message });
+    }
   };
 
   return (
@@ -56,9 +83,21 @@ function AddressesPage() {
             className="h-10 border border-line bg-white px-3 text-[12px] focus:border-gilt focus:outline-none"
           />
           <input
+            value={form.zipcode}
+            onChange={(event) => setForm((prev) => ({ ...prev, zipcode: event.target.value }))}
+            placeholder="우편번호"
+            className="h-10 border border-line bg-white px-3 text-[12px] focus:border-gilt focus:outline-none"
+          />
+          <input
             value={form.address}
             onChange={(event) => setForm((prev) => ({ ...prev, address: event.target.value }))}
             placeholder="주소"
+            className="h-10 border border-line bg-white px-3 text-[12px] focus:border-gilt focus:outline-none sm:col-span-2"
+          />
+          <input
+            value={form.addressDetail}
+            onChange={(event) => setForm((prev) => ({ ...prev, addressDetail: event.target.value }))}
+            placeholder="상세 주소"
             className="h-10 border border-line bg-white px-3 text-[12px] focus:border-gilt focus:outline-none"
           />
           <button
@@ -72,6 +111,11 @@ function AddressesPage() {
       )}
 
       <ul className="space-y-3">
+        {list.length === 0 && (
+          <li className="border border-line bg-white py-14 text-center text-[12px] text-ink-muted">
+            등록된 배송지가 없습니다.
+          </li>
+        )}
         {list.map((address) => (
           <li key={address.id} className="border border-line p-4">
             <div className="flex items-center gap-2">
@@ -81,7 +125,7 @@ function AddressesPage() {
               )}
               <button
                 type="button"
-                onClick={() => setList((prev) => prev.filter((item) => item.id !== address.id))}
+                onClick={() => remove(address.id)}
                 className="ml-auto text-[10.5px] text-ink-muted underline"
               >
                 삭제
@@ -89,6 +133,7 @@ function AddressesPage() {
             </div>
             <p className="mt-1 text-[11.5px] text-ink-muted">
               {address.phone} · {address.address}
+              {address.addressDetail ? ` ${address.addressDetail}` : ""}
             </p>
           </li>
         ))}
