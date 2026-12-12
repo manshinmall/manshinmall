@@ -1,6 +1,7 @@
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import MySection from "@/components/mypage/MySection";
-import { pointsHistory } from "@/lib/content";
+import { fetchPointsHistory } from "@/lib/api/member";
 import { won } from "@/lib/format";
 import { useShop } from "@/lib/shopStore";
 
@@ -10,6 +11,15 @@ export const Route = createFileRoute("/_shop/mypage/points")({
 
 function PointsPage() {
   const { user } = useShop();
+  const [pointsHistory, setPointsHistory] = useState([]);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchPointsHistory(user.id)
+      .then(setPointsHistory)
+      .catch(() => setPointsHistory([]));
+  }, [user]);
+
   const earned = pointsHistory.filter((item) => item.amount > 0).reduce((sum, item) => sum + item.amount, 0);
 
   return (
@@ -40,6 +50,13 @@ function PointsPage() {
             </tr>
           </thead>
           <tbody>
+            {pointsHistory.length === 0 && (
+              <tr>
+                <td colSpan={3} className="py-6 text-center text-ink-muted">
+                  적립금 내역이 없습니다.
+                </td>
+              </tr>
+            )}
             {pointsHistory.map((row) => (
               <tr key={row.id} className="border-b border-line/60 last:border-0">
                 <td className="py-3 text-ink-muted">{row.date}</td>
