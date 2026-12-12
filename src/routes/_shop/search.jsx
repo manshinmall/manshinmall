@@ -2,16 +2,20 @@ import { useMemo, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import ProductCard from "@/components/shop/ProductCard";
-import { popularKeywords, products } from "@/lib/catalog";
+import { popularKeywords } from "@/lib/catalog";
+import { fetchCatalog } from "@/lib/api/products";
+import { sortProducts } from "@/lib/productSort";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/search")({
   validateSearch: (search) => ({ q: search.q }),
   head: () => ({ meta: [{ title: "상품 검색 | 만신몰" }] }),
+  loader: () => fetchCatalog(),
   component: SearchPage,
 });
 
 function SearchPage() {
+  const { products } = Route.useLoaderData();
   const { q } = Route.useSearch();
   const navigate = useNavigate();
   const { recentSearches, addSearch, clearSearches } = useShop();
@@ -21,20 +25,21 @@ function SearchPage() {
   const results = useMemo(() => {
     const term = (q || "").trim();
     if (!term) return [];
-    return products.filter(
+    const matched = products.filter(
       (product) =>
         product.name.includes(term) ||
         product.sub.includes(term) ||
         product.code.toLowerCase().includes(term.toLowerCase()) ||
         product.short.includes(term)
     );
-  }, [q]);
+    return sortProducts(matched, "best");
+  }, [q, products]);
 
   const suggestions = useMemo(() => {
     const term = keyword.trim();
     if (!term) return [];
     return products.filter((product) => product.name.includes(term)).slice(0, 5);
-  }, [keyword]);
+  }, [keyword, products]);
 
   const submit = (term) => {
     const value = String(term || "").trim();
