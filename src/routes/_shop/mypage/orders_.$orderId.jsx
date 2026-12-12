@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Image } from "@/components/ui/image";
+import { cancelMyOrder } from "@/lib/api/orders";
 import { statusMeta, won } from "@/lib/format";
 import { useShop } from "@/lib/shopStore";
 
@@ -9,8 +12,23 @@ export const Route = createFileRoute("/_shop/mypage/orders_/$orderId")({
 
 function OrderDetailPage() {
   const { orderId } = Route.useParams();
-  const { orders } = useShop();
+  const { orders, refreshOrders } = useShop();
+  const [cancelling, setCancelling] = useState(false);
   const order = orders.find((item) => item.id === orderId);
+
+  const cancelOrder = async () => {
+    if (!window.confirm("이 주문을 취소할까요?")) return;
+    setCancelling(true);
+    try {
+      await cancelMyOrder(order.id);
+      await refreshOrders();
+      toast.success("주문을 취소했습니다");
+    } catch (error) {
+      toast.error("주문을 취소하지 못했습니다", { description: error.message });
+    } finally {
+      setCancelling(false);
+    }
+  };
 
   if (!order) {
     return (
@@ -128,6 +146,16 @@ function OrderDetailPage() {
             </div>
           </dl>
           <div className="mt-4 flex gap-2">
+            {order.status === "pending" && (
+              <button
+                type="button"
+                onClick={cancelOrder}
+                disabled={cancelling}
+                className="border border-line px-3.5 py-2 text-[11px] text-crimson transition hover:border-crimson disabled:opacity-50"
+              >
+                {cancelling ? "취소 중" : "주문 취소"}
+              </button>
+            )}
             <Link
               to="/mypage/claims"
               className="border border-line px-3.5 py-2 text-[11px] text-ink-soft transition hover:border-ink"
