@@ -107,7 +107,7 @@ function ProfilePage() {
         <div className="grid gap-3 sm:grid-cols-4">
           {[
             { level: "일반회원", condition: "가입 시", benefit: "적립 1%" },
-            { level: "프리미엄회원", condition: "50만원 이상", benefit: "적립 2% · 무료배송" },
+            { level: "프리미엄회원", condition: "50만원 이상", benefit: "적립 2%" },
             { level: "VIP회원", condition: "200만원 이상", benefit: "적립 3% · 전용 상담" },
             { level: "도매회원", condition: "사업자 인증", benefit: "도매 단가" },
           ].map((tier) => (
