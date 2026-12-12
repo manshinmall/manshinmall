@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { members } from "@/lib/content";
+import { fetchMembers } from "@/lib/api/member";
 import { MEMBER_LEVELS, won } from "@/lib/format";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/members/")({
   component: AdminMembersPage,
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/admin/members/")({
 function AdminMembersPage() {
   const [keyword, setKeyword] = useState("");
   const [level, setLevel] = useState("all");
+  const { data: members } = useAsyncData(fetchMembers, { initial: [], errorMessage: "회원을 불러오지 못했습니다" });
 
   const list = members.filter((member) => {
     const term = keyword.trim();
