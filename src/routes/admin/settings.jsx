@@ -1,20 +1,51 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { storeSettings } from "@/lib/content";
+import { saveSettings } from "@/lib/api/admin";
+import { fetchSettings } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/settings")({
   component: AdminSettingsPage,
 });
+
+const emptyForm = {
+  shopName: "",
+  domain: "",
+  phone: "",
+  email: "",
+  address: "",
+  businessNo: "",
+  mailOrderNo: "",
+  ceo: "",
+  shippingFee: 0,
+  freeShipping: 0,
+  returnPeriod: 0,
+  returnPolicy: "",
+};
 
 const labelClass = "mb-1.5 block text-[11px] text-ink-muted";
 const inputClass =
   "h-10 w-full rounded border border-[#E5E8EB] bg-white px-3 text-[12px] text-ink focus:border-gilt focus:outline-none";
 
 function AdminSettingsPage() {
-  const [form, setForm] = useState(storeSettings);
+  const { data: settings } = useAsyncData(fetchSettings, { errorMessage: "설정을 불러오지 못했습니다" });
+  const [form, setForm] = useState(emptyForm);
   const set = (key, value) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  useEffect(() => {
+    if (settings) setForm({ ...emptyForm, ...settings });
+  }, [settings]);
+
+  const submit = async () => {
+    try {
+      await saveSettings(form);
+      toast.success("쇼핑몰 설정을 저장했습니다");
+    } catch (error) {
+      toast.error("저장에 실패했습니다", { description: error.message });
+    }
+  };
 
   return (
     <div>
@@ -25,7 +56,7 @@ function AdminSettingsPage() {
         actions={
           <button
             type="button"
-            onClick={() => toast.success("쇼핑몰 설정을 저장했습니다")}
+            onClick={submit}
             className="rounded bg-brand px-4 py-2 text-[11.5px] text-hanji transition hover:bg-crimson"
           >
             저장
@@ -135,13 +166,6 @@ function AdminSettingsPage() {
                     <p className="text-[11.5px] text-ink">{item.label}</p>
                     <p className="text-[10px] text-ink-muted">{item.desc}</p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => toast.success("약관 편집 화면은 데모입니다")}
-                    className="rounded border border-[#E5E8EB] px-2.5 py-1 text-[10px] text-ink-soft hover:border-ink"
-                  >
-                    편집
-                  </button>
                 </div>
               ))}
             </div>
