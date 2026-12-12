@@ -5,13 +5,16 @@ import Breadcrumb from "@/components/shop/Breadcrumb";
 import Pagination from "@/components/shop/Pagination";
 import ProductCard from "@/components/shop/ProductCard";
 import ProductFilter from "@/components/shop/ProductFilter";
-import { categories, categoryBySlug, products } from "@/lib/catalog";
+import { fetchCatalog } from "@/lib/api/products";
+import { sortProducts } from "@/lib/productSort";
 
 const PAGE_SIZE = 12;
 
 const sortOptions = [
   { id: "popular", label: "인기순" },
+  { id: "best", label: "판매량순" },
   { id: "new", label: "신상품순" },
+  { id: "rating", label: "평점순" },
   { id: "price-asc", label: "낮은 가격순" },
   { id: "price-desc", label: "높은 가격순" },
   { id: "name", label: "상품명순" },
@@ -34,10 +37,12 @@ export const Route = createFileRoute("/_shop/products/")({
   head: () => ({
     meta: [{ title: "전체 상품 | 만신몰" }],
   }),
+  loader: () => fetchCatalog(),
   component: ProductsPage,
 });
 
 function ProductsPage() {
+  const { products, categories } = Route.useLoaderData();
   const search = Route.useSearch();
   const [filters, setFilters] = useState({
     category: search.category || "all",
@@ -55,7 +60,7 @@ function ProductsPage() {
       byCategory[product.cat] = (byCategory[product.cat] || 0) + 1;
     });
     return { total: products.length, byCategory };
-  }, []);
+  }, [products]);
 
   const filtered = useMemo(() => {
     const list = products.filter((product) => {
@@ -67,19 +72,13 @@ function ProductsPage() {
       return true;
     });
 
-    const sorted = [...list];
-    if (sort === "popular") sorted.sort((a, b) => b.sold - a.sold);
-    if (sort === "new") sorted.sort((a, b) => Number(b.newArrival) - Number(a.newArrival) || b.id.localeCompare(a.id));
-    if (sort === "price-asc") sorted.sort((a, b) => a.price - b.price);
-    if (sort === "price-desc") sorted.sort((a, b) => b.price - a.price);
-    if (sort === "name") sorted.sort((a, b) => a.name.localeCompare(b.name, "ko"));
-    return sorted;
-  }, [filters, sort]);
+    return sortProducts(list, sort);
+  }, [filters, sort, products]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const pageItems = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const category = categoryBySlug(filters.category);
+  const category = categories.find((item) => item.slug === filters.category);
 
   const updateFilters = (patch) => {
     setFilters((prev) => ({ ...prev, ...patch }));
@@ -118,7 +117,13 @@ function ProductsPage() {
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[236px_1fr]">
         <aside className="hidden lg:block">
-          <ProductFilter filters={filters} onChange={updateFilters} onReset={reset} counts={counts} />
+          <ProductFilter
+            filters={filters}
+            onChange={updateFilters}
+            onReset={reset}
+            counts={counts}
+            categories={categories}
+          />
         </aside>
 
         <div>
@@ -161,7 +166,13 @@ function ProductsPage() {
 
           {showFilters && (
             <div className="mb-6 rounded-2xl border border-line bg-white p-4 lg:hidden">
-              <ProductFilter filters={filters} onChange={updateFilters} onReset={reset} counts={counts} />
+              <ProductFilter
+                filters={filters}
+                onChange={updateFilters}
+                onReset={reset}
+                counts={counts}
+                categories={categories}
+              />
             </div>
           )}
 
