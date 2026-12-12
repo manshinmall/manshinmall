@@ -61,15 +61,15 @@ function OrdersPage() {
               <div className="flex flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center">
                 <div className="flex flex-1 items-center gap-4">
                   <div className="h-16 w-14 shrink-0 overflow-hidden bg-hanji-soft">
-                    <Image src={order.items[0].image} alt="" className="h-full w-full object-cover" />
+                    <Image src={order.items[0]?.image || ""} alt="" className="h-full w-full object-cover" />
                   </div>
                   <div className="min-w-0">
                     <p className="truncate text-[12.5px] text-ink">
-                      {order.items[0].name}
+                      {order.items[0]?.name || "상품 정보 없음"}
                       {order.items.length > 1 && ` 외 ${order.items.length - 1}건`}
                     </p>
                     <p className="mt-0.5 text-[11px] text-ink-muted">
-                      {order.items[0].option} · {order.items[0].qty}개
+                      {order.items[0]?.option || "-"} · {order.items[0]?.qty || 0}개
                     </p>
                     <p className="mt-1 text-[12px] text-ink">{won(total)}</p>
                   </div>
