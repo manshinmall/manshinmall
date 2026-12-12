@@ -1,5 +1,4 @@
 import { RotateCcw } from "lucide-react";
-import { categories } from "@/lib/catalog";
 
 const priceRanges = [
   { id: "all", label: "전체 가격" },
@@ -15,7 +14,7 @@ const availability = [
   { id: "out", label: "품절" },
 ];
 
-export default function ProductFilter({ filters, onChange, onReset, counts }) {
+export default function ProductFilter({ filters, onChange, onReset, counts, categories = [] }) {
   const current = categories.find((category) => category.slug === filters.category);
 
   return (
