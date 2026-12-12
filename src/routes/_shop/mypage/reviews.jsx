@@ -1,13 +1,21 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PenLine, Star } from "lucide-react";
 import MySection from "@/components/mypage/MySection";
-import { reviews } from "@/lib/content";
+import { fetchMyReviews } from "@/lib/api/content";
+import { useShop } from "@/lib/shopStore";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/_shop/mypage/reviews")({
   component: MyReviewsPage,
 });
 
 function MyReviewsPage() {
+  const { user } = useShop();
+  const { data: reviews } = useAsyncData(() => (user ? fetchMyReviews(user.id) : Promise.resolve([])), {
+    key: user?.id || "guest",
+    initial: [],
+  });
+
   return (
     <MySection
       title="후기 관리"
