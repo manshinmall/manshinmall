@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import MySection from "@/components/mypage/MySection";
+import { withdrawAccount } from "@/lib/api/member";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/mypage/withdraw")({
@@ -13,6 +14,22 @@ function WithdrawPage() {
   const navigate = useNavigate();
   const { logout } = useShop();
   const [agreed, setAgreed] = useState(false);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  const withdraw = async () => {
+    setError("");
+    setSubmitting(true);
+    try {
+      await withdrawAccount();
+      toast.success("탈퇴가 처리되었습니다");
+      await logout();
+      navigate({ to: "/" });
+    } catch (err) {
+      setError(err?.message || "탈퇴를 처리하지 못했습니다.");
+      setSubmitting(false);
+    }
+  };
 
   return (
     <MySection title="회원 탈퇴" description="탈퇴 전 아래 내용을 확인해 주세요.">
@@ -37,21 +54,23 @@ function WithdrawPage() {
         <div className="mt-6 flex items-center gap-3">
           <button
             type="button"
-            disabled={!agreed}
-            onClick={() => {
-              toast.success("탈퇴가 처리되었습니다", { description: "데모 화면이므로 실제 데이터는 유지됩니다." });
-              logout();
-              navigate({ to: "/" });
-            }}
+            disabled={!agreed || submitting}
+            onClick={withdraw}
             className="border border-crimson px-6 py-2.5 text-[12px] text-crimson transition hover:bg-crimson hover:text-white disabled:opacity-40"
           >
-            회원 탈퇴
+            {submitting ? "처리 중…" : "회원 탈퇴"}
           </button>
           <span className="flex items-center gap-1 text-[10.5px] text-ink-muted">
             <AlertCircle size={11} />
             탈퇴 후에는 되돌릴 수 없습니다.
           </span>
         </div>
+        {error && (
+          <p className="mt-3 flex items-center gap-1.5 text-[11px] text-crimson">
+            <AlertCircle size={12} />
+            {error}
+          </p>
+        )}
       </div>
     </MySection>
   );
