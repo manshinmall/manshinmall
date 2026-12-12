@@ -1,13 +1,25 @@
+import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Lock, PenLine } from "lucide-react";
 import MySection from "@/components/mypage/MySection";
-import { inquiries } from "@/lib/content";
+import { fetchInquiries } from "@/lib/api/content";
+import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/mypage/inquiries")({
   component: MyInquiriesPage,
 });
 
 function MyInquiriesPage() {
+  const { user } = useShop();
+  const [inquiries, setInquiries] = useState([]);
+
+  useEffect(() => {
+    if (!user) return;
+    fetchInquiries({ userId: user.id, includeSecret: true })
+      .then(setInquiries)
+      .catch(() => setInquiries([]));
+  }, [user]);
+
   return (
     <MySection
       title="상품 문의 내역"
@@ -23,6 +35,9 @@ function MyInquiriesPage() {
       }
     >
       <ul className="divide-y divide-line">
+        {inquiries.length === 0 && (
+          <li className="py-14 text-center text-[12px] text-ink-muted">등록한 문의가 없습니다.</li>
+        )}
         {inquiries.map((inquiry) => (
           <li key={inquiry.id}>
             <Link
