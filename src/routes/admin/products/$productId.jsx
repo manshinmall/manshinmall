@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import { Image } from "@/components/ui/image";
 import { won } from "@/lib/format";
+import { deleteProducts } from "@/lib/api/admin";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/admin/products/$productId")({
@@ -13,7 +14,7 @@ export const Route = createFileRoute("/admin/products/$productId")({
 function AdminProductDetail() {
   const navigate = useNavigate();
   const { productId } = Route.useParams();
-  const { adminProducts, setAdminProducts } = useShop();
+  const { adminProducts, refreshAdminProducts } = useShop();
   const product = adminProducts.find((item) => item.id === productId);
 
   if (!product) {
@@ -26,7 +27,7 @@ function AdminProductDetail() {
 
   const rows = [
     ["상품코드", product.code],
-    ["카테고리", product.sub || product.cat],
+    ["카테고리", product.sub || product.catName],
     ["제조사", product.maker || "-"],
     ["원산지", product.origin || "-"],
     ["정상가", won(product.listPrice)],
@@ -59,10 +60,15 @@ function AdminProductDetail() {
             </Link>
             <button
               type="button"
-              onClick={() => {
-                setAdminProducts((prev) => prev.filter((item) => item.id !== product.id));
-                toast.success("상품을 삭제했습니다");
-                navigate({ to: "/admin/products" });
+              onClick={async () => {
+                try {
+                  await deleteProducts([product.id]);
+                  await refreshAdminProducts();
+                  toast.success("상품을 삭제했습니다");
+                  navigate({ to: "/admin/products" });
+                } catch (error) {
+                  toast.error("삭제에 실패했습니다", { description: error.message });
+                }
               }}
               className="flex items-center gap-1.5 rounded border border-[#E5E8EB] bg-white px-3.5 py-2 text-[11.5px] text-ink-soft hover:border-crimson hover:text-crimson"
             >
