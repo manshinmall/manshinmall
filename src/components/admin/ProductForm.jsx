@@ -1,7 +1,8 @@
-import { useState } from "react";
-import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowDown, ArrowUp, Loader2, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { categories } from "@/lib/catalog";
+import { supabase } from "@/lib/supabase";
+import { fetchCatalog } from "@/lib/api/products";
 import { discountRate, won } from "@/lib/format";
 
 const emptyOption = () => ({ name: "옵션", values: [{ label: "기본", extra: 0, stock: 0 }] });
@@ -12,6 +13,15 @@ const inputClass =
   "h-10 w-full rounded border border-[#E5E8EB] bg-white px-3 text-[12px] text-ink focus:border-gilt focus:outline-none";
 
 export default function ProductForm({ initial, mode = "new", onSubmit, onCancel }) {
+  const [categories, setCategories] = useState([]);
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    fetchCatalog()
+      .then(({ categories: list }) => setCategories(list))
+      .catch(() => setCategories([]));
+  }, []);
+
   const [form, setForm] = useState(() => ({
     name: initial?.name || "",
     code: initial?.code || "",
@@ -46,9 +56,28 @@ export default function ProductForm({ initial, mode = "new", onSubmit, onCancel 
   const category = categories.find((item) => item.slug === form.category);
   const rate = discountRate(Number(form.price) || 0, Number(form.listPrice) || 0);
 
-  const addImages = (files) => {
-    const urls = Array.from(files).map((file) => URL.createObjectURL(file));
-    set("images", [...form.images, ...urls].slice(0, 6));
+  // 선택한 사진을 Supabase Storage(product-images 버킷)에 올리고 공개 URL 을 저장합니다.
+  const addImages = async (files) => {
+    setUploading(true);
+    try {
+      const urls = [];
+      for (const file of Array.from(files)) {
+        const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+        const path = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+        const { error } = await supabase.storage
+          .from("product-images")
+          .upload(path, file, { contentType: file.type || "image/jpeg", upsert: false });
+        if (error) throw error;
+        const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+        urls.push(data.publicUrl);
+      }
+      set("images", [...form.images, ...urls].slice(0, 6));
+      toast.success(`${urls.length}장을 업로드했습니다`);
+    } catch (error) {
+      toast.error("이미지 업로드에 실패했습니다", { description: error.message });
+    } finally {
+      setUploading(false);
+    }
   };
 
   const moveImage = (index, direction) => {
@@ -218,12 +247,13 @@ export default function ProductForm({ initial, mode = "new", onSubmit, onCancel 
             </div>
           ))}
           <label className="flex h-28 w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded border border-dashed border-[#D8D4CC] text-ink-muted transition hover:border-ink">
-            <Upload size={16} />
-            <span className="text-[9.5px]">이미지 추가</span>
+            {uploading ? <Loader2 size={16} className="animate-spin" /> : <Upload size={16} />}
+            <span className="text-[9.5px]">{uploading ? "업로드 중" : "이미지 추가"}</span>
             <input
               type="file"
               accept="image/*"
               multiple
+              disabled={uploading}
               className="hidden"
               onChange={(event) => event.target.files && addImages(event.target.files)}
             />
@@ -398,13 +428,6 @@ export default function ProductForm({ initial, mode = "new", onSubmit, onCancel 
       </section>
 
       <div className="sticky bottom-0 flex flex-wrap items-center justify-end gap-2 border-t border-[#E5E8EB] bg-[#F6F6F7]/95 py-3 backdrop-blur">
-        <button
-          type="button"
-          onClick={() => toast.success("임시 저장되었습니다", { description: "데모 화면에서는 목록에 반영되지 않습니다." })}
-          className="rounded border border-[#E5E8EB] bg-white px-4 py-2.5 text-[11.5px] text-ink-soft hover:border-ink"
-        >
-          임시 저장
-        </button>
         <button
           type="button"
           onClick={onCancel}
