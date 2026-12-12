@@ -2,7 +2,8 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { PenLine, Star } from "lucide-react";
 import SupportShell from "@/components/support/SupportShell";
-import { reviews } from "@/lib/content";
+import { fetchReviews } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/_shop/support/reviews")({
   head: () => ({ meta: [{ title: "고객 후기 | 만신몰" }] }),
@@ -11,8 +12,12 @@ export const Route = createFileRoute("/_shop/support/reviews")({
 
 function ReviewsPage() {
   const [rating, setRating] = useState(0);
+  const { data: reviews } = useAsyncData(fetchReviews, { initial: [] });
+
   const list = rating ? reviews.filter((review) => review.rating === rating) : reviews;
-  const average = (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1);
+  const average = reviews.length
+    ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)
+    : "0.0";
 
   return (
     <SupportShell eyebrow="REVIEW" title="고객 후기" description="실제로 의례에 사용하신 분들의 기록입니다.">
