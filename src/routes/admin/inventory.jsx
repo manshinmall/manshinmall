@@ -4,6 +4,7 @@ import { Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
 import StatCard from "@/components/admin/StatCard";
+import { setProductStock } from "@/lib/api/admin";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/admin/inventory")({
@@ -20,12 +21,16 @@ function AdminInventoryPage() {
     return true;
   });
 
-  const adjust = (id, delta) => {
-    setAdminProducts((prev) =>
-      prev.map((product) =>
-        product.id === id ? { ...product, stock: Math.max(0, product.stock + delta) } : product
-      )
-    );
+  const adjust = async (id, delta) => {
+    const product = adminProducts.find((item) => item.id === id);
+    if (!product) return;
+    const next = Math.max(0, product.stock + delta);
+    setAdminProducts((prev) => prev.map((item) => (item.id === id ? { ...item, stock: next } : item)));
+    try {
+      await setProductStock(id, next);
+    } catch (error) {
+      toast.error("재고 저장에 실패했습니다", { description: error.message });
+    }
   };
 
   const totalStock = adminProducts.reduce((sum, product) => sum + product.stock, 0);
