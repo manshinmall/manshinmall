@@ -2,7 +2,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Star, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
 import SupportShell from "@/components/support/SupportShell";
-import { reviews } from "@/lib/content";
+import { fetchReview } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/_shop/support/reviews_/$reviewId")({
   component: ReviewDetailPage,
@@ -10,7 +11,17 @@ export const Route = createFileRoute("/_shop/support/reviews_/$reviewId")({
 
 function ReviewDetailPage() {
   const { reviewId } = Route.useParams();
-  const review = reviews.find((item) => item.id === reviewId);
+  const { data: review, loading } = useAsyncData(() => fetchReview(reviewId), { key: reviewId });
+
+  if (loading) {
+    return (
+      <SupportShell eyebrow="REVIEW" title="고객 후기">
+        <p className="border border-line bg-white py-20 text-center text-[12.5px] text-ink-muted">
+          불러오는 중입니다.
+        </p>
+      </SupportShell>
+    );
+  }
 
   if (!review) {
     return (
