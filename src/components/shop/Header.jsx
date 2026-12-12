@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, Heart, LayoutGrid, Menu, Search, ShoppingBag, User, X } from "lucide-react";
-import { categories, SHOP } from "@/lib/catalog";
+import { SHOP } from "@/lib/catalog";
 import { useShop } from "@/lib/shopStore";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
-export default function Header() {
+export default function Header({ settings, categories = [] }) {
+  const shopName = settings?.shopName || SHOP.name;
   const navigate = useNavigate();
   const { cartCount, wishlist, user } = useShop();
   const location = useRouterState({ select: (state) => state.location });
@@ -33,14 +34,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md">
       <div className="bg-brand-pale">
-        <div className="container-page flex h-9 items-center justify-between text-[11.5px] text-brand-dark">
-          <div className="flex items-center gap-2">
-            <span className="font-medium">5만원 이상 무료배송</span>
-            <span className="text-brand/40">·</span>
-            <span className="hidden sm:inline">신규 가입 5,000원 쿠폰</span>
-            <span className="hidden text-brand/40 sm:inline">·</span>
-            <span className="hidden sm:inline">도매회원 상시 할인</span>
-          </div>
+        <div className="container-page flex h-9 items-center justify-end text-[11.5px] text-brand-dark">
           <div className="flex items-center gap-3 text-ink-muted">
             <Link to="/support/notices" className="transition hover:text-brand">
               공지사항
@@ -49,10 +43,14 @@ export default function Header() {
             <Link to="/support" className="transition hover:text-brand">
               고객센터
             </Link>
-            <span className="text-line">|</span>
-            <Link to="/admin" className="transition hover:text-brand">
-              관리자
-            </Link>
+            {user?.role === "admin" && (
+              <>
+                <span className="text-line">|</span>
+                <Link to="/admin" className="transition hover:text-brand">
+                  관리자
+                </Link>
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -68,9 +66,9 @@ export default function Header() {
             <Menu size={20} />
           </button>
 
-          <Link to="/" className="shrink-0 leading-none" aria-label={`${SHOP.name} 홈`}>
+          <Link to="/" className="shrink-0 leading-none" aria-label={`${shopName} 홈`}>
             <span className="block text-[21px] font-extrabold tracking-[-0.055em] text-ink lg:text-[24px]">
-              {SHOP.name}
+              {shopName}
             </span>
             <span className="mt-1 hidden text-[9px] font-medium tracking-[0.24em] text-ink-muted lg:block">
               {SHOP.nameEn}
@@ -156,7 +154,7 @@ export default function Header() {
             <div className="ml-auto flex shrink-0 items-center gap-1 text-[12.5px]">
               <Link
                 to="/products"
-                search={{ sort: "popular" }}
+                search={{ sort: "best" }}
                 className="rounded-lg px-2.5 py-1.5 font-semibold text-brand transition hover:bg-brand-light"
               >
                 베스트
