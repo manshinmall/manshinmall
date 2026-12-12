@@ -1,15 +1,32 @@
+import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import MySection from "@/components/mypage/MySection";
-import { myCoupons } from "@/lib/content";
+import { fetchMyCoupons } from "@/lib/api/member";
 import { won } from "@/lib/format";
+import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/mypage/coupons")({
   component: CouponsPage,
 });
 
 function CouponsPage() {
-  const available = myCoupons.filter((coupon) => !coupon.used);
-  const used = myCoupons.filter((coupon) => coupon.used);
+  const { user } = useShop();
+  const [coupons, setCoupons] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!user) {
+      setLoaded(true);
+      return;
+    }
+    fetchMyCoupons(user.id)
+      .then(setCoupons)
+      .catch(() => setCoupons([]))
+      .finally(() => setLoaded(true));
+  }, [user]);
+
+  const available = coupons.filter((coupon) => !coupon.used);
+  const used = coupons.filter((coupon) => coupon.used);
 
   return (
     <div className="space-y-6">
@@ -30,7 +47,7 @@ function CouponsPage() {
               </div>
             </div>
           ))}
-          {available.length === 0 && (
+          {loaded && available.length === 0 && (
             <p className="text-[12px] text-ink-muted">사용 가능한 쿠폰이 없습니다.</p>
           )}
         </div>
@@ -47,13 +64,9 @@ function CouponsPage() {
               <span className="border border-line px-2 py-0.5 text-[10px] text-ink-muted">사용완료</span>
             </li>
           ))}
-          <li className="flex items-center justify-between py-3 text-[12px]">
-            <div>
-              <p className="text-ink-muted">봄맞이 3,000원 할인</p>
-              <p className="mt-0.5 text-[10.5px] text-ink-muted">2026-05-31 까지</p>
-            </div>
-            <span className="border border-line px-2 py-0.5 text-[10px] text-ink-muted">기간만료</span>
-          </li>
+          {loaded && used.length === 0 && (
+            <li className="py-3 text-[12px] text-ink-muted">사용한 쿠폰이 없습니다.</li>
+          )}
         </ul>
         <Link to="/products" className="mt-4 inline-block text-[11.5px] text-crimson underline">
           쿠폰 사용하러 가기
