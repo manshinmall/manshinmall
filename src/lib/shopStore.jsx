@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { products } from "@/lib/catalog";
-import { orders as seedOrders } from "@/lib/content";
 import { supabase } from "@/lib/supabase";
+import { fetchCatalog, productIdByCode } from "@/lib/api/products";
+import { fetchMyOrders } from "@/lib/api/orders";
 
 const STORAGE_KEY = "sinmyeongdang:v1";
 
@@ -25,7 +25,8 @@ export function ShopProvider({ children }) {
   const [authReady, setAuthReady] = useState(false);
   const [recentSearches, setRecentSearches] = useState([]);
   const [createdOrders, setCreatedOrders] = useState([]);
-  const [adminProducts, setAdminProducts] = useState(products);
+  const [dbOrders, setDbOrders] = useState([]);
+  const [adminProducts, setAdminProducts] = useState([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -60,14 +61,23 @@ export function ShopProvider({ children }) {
   const loadUser = useCallback(async (session) => {
     if (!session?.user) {
       setUser(null);
+      setDbOrders([]);
       return;
     }
     const { data, error } = await supabase
       .from("profiles")
-      .select("email,name,phone,role,level,points")
+      .select("email,name,phone,role,level,points,status")
       .eq("id", session.user.id)
       .maybeSingle();
     if (error) console.warn("[supabase] 프로필을 불러오지 못했습니다:", error.message);
+
+    // 탈퇴·차단 계정은 앱 안에서 로그인 상태를 유지하지 않습니다.
+    if (data?.status && data.status !== "active") {
+      await supabase.auth.signOut();
+      setUser(null);
+      setDbOrders([]);
+      return;
+    }
     setUser(fromProfile(session, data));
   }, []);
 
@@ -88,21 +98,85 @@ export function ShopProvider({ children }) {
     };
   }, [loadUser]);
 
-  const login = useCallback(async (email, password) => {
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) throw error;
+  // 로그인한 회원의 찜·주문을 DB 에서 읽습니다.
+  const refreshWishlist = useCallback(async () => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.user) return;
+    const { data, error } = await supabase
+      .from("wishlists")
+      .select("products (code)")
+      .eq("user_id", session.user.id);
+    if (error) {
+      console.warn("[supabase] 찜 목록을 불러오지 못했습니다:", error.message);
+      return;
+    }
+    setWishlist((data || []).map((row) => row.products?.code).filter(Boolean));
   }, []);
 
-  const signUp = useCallback(async ({ email, password, name, phone, zipcode, address1, address2 }) => {
+  const refreshOrders = useCallback(async () => {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.user) {
+      setDbOrders([]);
+      return;
+    }
+    try {
+      setDbOrders(await fetchMyOrders(session.user.id));
+    } catch (error) {
+      console.warn("[supabase] 주문을 불러오지 못했습니다:", error.message);
+    }
+  }, []);
+
+  const refreshAdminProducts = useCallback(async () => {
+    try {
+      const { products } = await fetchCatalog({ includeInactive: true });
+      setAdminProducts(products);
+    } catch (error) {
+      console.warn("[supabase] 상품을 불러오지 못했습니다:", error.message);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setDbOrders([]);
+      setAdminProducts([]);
+      return;
+    }
+    refreshWishlist();
+    refreshOrders();
+    if (user.role === "admin") refreshAdminProducts();
+  }, [user, refreshWishlist, refreshOrders, refreshAdminProducts]);
+
+  const login = useCallback(async (email, password) => {
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+
+    // 이용이 제한된 계정은 로그인 직후 세션을 없앱니다.
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("status")
+      .eq("id", data.user.id)
+      .maybeSingle();
+    if (profile?.status && profile.status !== "active") {
+      await supabase.auth.signOut();
+      throw new Error("이용이 제한된 계정입니다. 고객센터로 문의해 주세요.");
+    }
+  }, []);
+
+  const signUp = useCallback(async ({ email, password, name, phone, marketing, zipcode, address1, address2 }) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name, phone } },
+      options: { data: { name, phone, marketing: Boolean(marketing) } },
     });
     if (error) throw error;
 
     // 이메일 인증이 꺼져 있으면 가입 즉시 세션이 생깁니다. 그때 추가 정보를 저장합니다.
     if (data.session?.user) {
+      // 프로필은 가입 트리거가 이름·휴대폰·마케팅 동의를 이미 저장합니다.
       await supabase.from("profiles").update({ name, phone }).eq("id", data.session.user.id);
       if (address1) {
         await supabase.from("addresses").insert({
@@ -122,6 +196,9 @@ export function ShopProvider({ children }) {
   const logout = useCallback(async () => {
     await supabase.auth.signOut();
     setUser(null);
+    setWishlist([]);
+    setDbOrders([]);
+    setAdminProducts([]);
   }, []);
 
   const updateUser = useCallback(async (patch) => {
@@ -150,6 +227,7 @@ export function ShopProvider({ children }) {
         {
           key,
           productId: product.id,
+          productDbId: product.dbId || null,
           name: product.name,
           image: product.image,
           option: chosen,
@@ -174,11 +252,26 @@ export function ShopProvider({ children }) {
     setCart((prev) => prev.filter((line) => !keys.includes(line.key)));
   }, []);
 
-  const toggleWishlist = useCallback((productId) => {
-    setWishlist((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
-    );
-  }, []);
+  const toggleWishlist = useCallback(
+    async (productId) => {
+      const liked = wishlist.includes(productId);
+      setWishlist((prev) => (liked ? prev.filter((id) => id !== productId) : [...prev, productId]));
+
+      if (!user) return;
+      try {
+        const productUuid = await productIdByCode(productId);
+        if (!productUuid) return;
+        if (liked) {
+          await supabase.from("wishlists").delete().eq("user_id", user.id).eq("product_id", productUuid);
+        } else {
+          await supabase.from("wishlists").insert({ user_id: user.id, product_id: productUuid });
+        }
+      } catch (error) {
+        console.warn("[supabase] 찜 저장에 실패했습니다:", error.message);
+      }
+    },
+    [user, wishlist]
+  );
 
   // --- 기타 ---------------------------------------------------------------
   const addSearch = useCallback((keyword) => {
@@ -193,7 +286,7 @@ export function ShopProvider({ children }) {
     setCreatedOrders((prev) => [order, ...prev]);
   }, []);
 
-  const allOrders = useMemo(() => [...createdOrders, ...seedOrders], [createdOrders]);
+  const orders = useMemo(() => (user ? dbOrders : createdOrders), [user, dbOrders, createdOrders]);
 
   const cartCount = cart.reduce((sum, line) => sum + line.qty, 0);
   const cartTotal = cart.reduce((sum, line) => sum + line.price * line.qty, 0);
@@ -206,7 +299,7 @@ export function ShopProvider({ children }) {
     user,
     authReady,
     recentSearches,
-    orders: allOrders,
+    orders,
     createdOrders,
     adminProducts,
     setAdminProducts,
@@ -222,6 +315,9 @@ export function ShopProvider({ children }) {
     addSearch,
     clearSearches,
     addOrder,
+    refreshOrders,
+    refreshWishlist,
+    refreshAdminProducts,
   };
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
