@@ -15,6 +15,7 @@ export const dateKo = (value) => {
 };
 
 export const ORDER_STATUS = {
+  pending: { label: "입금대기", tone: "bg-amber-50 text-amber-700 border-amber-200" },
   paid: { label: "결제완료", tone: "bg-emerald-50 text-emerald-700 border-emerald-200" },
   preparing: { label: "배송준비중", tone: "bg-amber-50 text-amber-700 border-amber-200" },
   shipping: { label: "배송중", tone: "bg-sky-50 text-sky-700 border-sky-200" },
