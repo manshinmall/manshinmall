@@ -3,8 +3,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { coupons as seed } from "@/lib/content";
+import { createCoupon, deleteCoupon, setCouponActive } from "@/lib/api/admin";
+import { fetchCoupons } from "@/lib/api/member";
 import { won } from "@/lib/format";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/promotions")({
   component: AdminPromotionsPage,
@@ -13,29 +15,43 @@ export const Route = createFileRoute("/admin/promotions")({
 const emptyForm = { name: "", type: "fixed", value: "", minOrder: "", period: "", target: "전체회원" };
 
 function AdminPromotionsPage() {
-  const [list, setList] = useState(seed);
+  const { data: list, setData: setList, reload } = useAsyncData(fetchCoupons, {
+    initial: [],
+    errorMessage: "쿠폰을 불러오지 못했습니다",
+  });
   const [form, setForm] = useState(emptyForm);
 
-  const create = () => {
+  const create = async () => {
     if (!form.name.trim()) return toast.error("쿠폰명을 입력해 주세요");
     if (!form.value) return toast.error("할인 값을 입력해 주세요");
-    setList((prev) => [
-      {
-        id: `c${Date.now()}`,
-        name: form.name,
-        type: form.type,
-        value: Number(form.value),
-        minOrder: Number(form.minOrder) || 0,
-        period: form.period || "상시",
-        target: form.target,
-        issued: 0,
-        used: 0,
-        active: true,
-      },
-      ...prev,
-    ]);
-    setForm(emptyForm);
-    toast.success("쿠폰을 생성했습니다");
+    const [startsAt, endsAt] = form.period.split("~").map((part) => part.trim());
+    try {
+      await createCoupon({ ...form, startsAt: startsAt || null, endsAt: endsAt || null });
+      setForm(emptyForm);
+      await reload();
+      toast.success("쿠폰을 생성했습니다");
+    } catch (error) {
+      toast.error("쿠폰 생성에 실패했습니다", { description: error.message });
+    }
+  };
+
+  const toggleActive = async (coupon) => {
+    try {
+      await setCouponActive(coupon.id, !coupon.active);
+      setList((prev) => prev.map((item) => (item.id === coupon.id ? { ...item, active: !item.active } : item)));
+    } catch (error) {
+      toast.error("상태 변경에 실패했습니다", { description: error.message });
+    }
+  };
+
+  const remove = async (id) => {
+    try {
+      await deleteCoupon(id);
+      setList((prev) => prev.filter((item) => item.id !== id));
+      toast.success("쿠폰을 삭제했습니다");
+    } catch (error) {
+      toast.error("삭제에 실패했습니다", { description: error.message });
+    }
   };
 
   return (
@@ -80,11 +96,7 @@ function AdminPromotionsPage() {
                       <td className="py-3 text-center">
                         <button
                           type="button"
-                          onClick={() =>
-                            setList((prev) =>
-                              prev.map((item) => (item.id === coupon.id ? { ...item, active: !item.active } : item))
-                            )
-                          }
+                          onClick={() => toggleActive(coupon)}
                           className={`rounded border px-1.5 py-0.5 text-[9.5px] ${
                             coupon.active
                               ? "border-emerald-200 bg-emerald-50 text-emerald-700"
@@ -97,10 +109,7 @@ function AdminPromotionsPage() {
                       <td className="px-4 py-3 text-right">
                         <button
                           type="button"
-                          onClick={() => {
-                            setList((prev) => prev.filter((item) => item.id !== coupon.id));
-                            toast.success("쿠폰을 삭제했습니다");
-                          }}
+                          onClick={() => remove(coupon.id)}
                           aria-label="삭제"
                           className="text-ink-muted hover:text-crimson"
                         >
