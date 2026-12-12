@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUp } from "lucide-react";
-import { categories, SHOP } from "@/lib/catalog";
+import { SHOP } from "@/lib/catalog";
 
 const shopLinks = [
   { label: "회사소개", to: "/support/about" },
@@ -16,22 +16,34 @@ const helpLinks = [
   { label: "고객 후기", to: "/support/reviews" },
 ];
 
-export default function Footer() {
+export default function Footer({ settings, categories = [] }) {
+  const shop = {
+    name: settings?.shopName || SHOP.name,
+    nameEn: SHOP.nameEn,
+    phone: settings?.phone || SHOP.phone,
+    phoneHours: SHOP.phoneHours,
+    ceo: settings?.ceo || SHOP.ceo,
+    businessNo: settings?.businessNo || SHOP.businessNo,
+    mailOrderNo: settings?.mailOrderNo || SHOP.mailOrderNo,
+    address: settings?.address || SHOP.address,
+    email: settings?.email || SHOP.email,
+  };
+
   return (
     <footer className="mt-16 border-t border-line bg-[#F7F8FA]">
       <div className="container-page grid gap-9 py-12 md:grid-cols-2 lg:grid-cols-4">
         <div>
-          <p className="text-[19px] font-extrabold tracking-[-0.05em] text-ink">{SHOP.name}</p>
-          <p className="mt-1 text-[9px] font-medium tracking-[0.24em] text-ink-muted">{SHOP.nameEn}</p>
+          <p className="text-[19px] font-extrabold tracking-[-0.05em] text-ink">{shop.name}</p>
+          <p className="mt-1 text-[9px] font-medium tracking-[0.24em] text-ink-muted">{shop.nameEn}</p>
           <p className="mt-4 max-w-xs text-[12.5px] leading-relaxed text-ink-muted">
             의례의 전통을 그대로 지킵니다. 무복과 무구, 제기와 부적 재료를 장인의 손끝에서
             준비합니다.
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5">
             <span className="text-[11.5px] font-semibold text-brand">고객센터</span>
-            <span className="text-[13px] font-bold text-ink">{SHOP.phone}</span>
+            <span className="text-[13px] font-bold text-ink">{shop.phone}</span>
           </div>
-          <p className="mt-2 text-[11.5px] text-ink-muted">{SHOP.phoneHours}</p>
+          <p className="mt-2 text-[11.5px] text-ink-muted">{shop.phoneHours}</p>
         </div>
 
         <div>
@@ -93,13 +105,13 @@ export default function Footer() {
         <div className="container-page flex flex-col gap-4 py-6 text-[11px] leading-relaxed text-ink-muted lg:flex-row lg:items-start lg:justify-between">
           <div className="space-y-1">
             <p>
-              상호 {SHOP.name} · 대표 {SHOP.ceo} · 사업자등록번호 {SHOP.businessNo} · 통신판매업신고{" "}
-              {SHOP.mailOrderNo}
+              상호 {shop.name} · 대표 {shop.ceo} · 사업자등록번호 {shop.businessNo} · 통신판매업신고{" "}
+              {shop.mailOrderNo}
             </p>
             <p>
-              {SHOP.address} · 대표전화 {SHOP.phone} · 이메일 {SHOP.email}
+              {shop.address} · 대표전화 {shop.phone} · 이메일 {shop.email}
             </p>
-            <p>© 2026 {SHOP.nameEn}. All rights reserved.</p>
+            <p>© 2026 {shop.nameEn}. All rights reserved.</p>
           </div>
           <div className="flex items-center gap-2">
             {["신용카드", "무통장입금", "카카오페이"].map((pay) => (
