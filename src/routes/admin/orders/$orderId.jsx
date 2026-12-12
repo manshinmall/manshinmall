@@ -1,15 +1,18 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { orders } from "@/lib/content";
+import { updateOrderStatus } from "@/lib/api/admin";
+import { fetchOrder } from "@/lib/api/orders";
 import { statusMeta, won } from "@/lib/format";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/orders/$orderId")({
   component: AdminOrderDetail,
 });
 
 const statusOptions = [
+  { id: "pending", label: "입금대기" },
   { id: "paid", label: "결제완료" },
   { id: "preparing", label: "배송준비중" },
   { id: "shipping", label: "배송중" },
@@ -20,10 +23,40 @@ const statusOptions = [
 
 function AdminOrderDetail() {
   const { orderId } = Route.useParams();
-  const order = orders.find((item) => item.id === orderId);
-  const [status, setStatus] = useState(order?.status || "paid");
-  const [tracking, setTracking] = useState(order?.tracking || "");
-  const [courier, setCourier] = useState(order?.courier || "CJ대한통운");
+  const { data: order, setData: setOrder, loading } = useAsyncData(() => fetchOrder(orderId), {
+    key: orderId,
+    errorMessage: "주문을 불러오지 못했습니다",
+  });
+  const [status, setStatus] = useState("paid");
+  const [tracking, setTracking] = useState("");
+  const [courier, setCourier] = useState("CJ대한통운");
+
+  useEffect(() => {
+    if (!order) return;
+    setStatus(order.status);
+    setTracking(order.tracking || "");
+    setCourier(order.courier || "CJ대한통운");
+  }, [order]);
+
+  const saveStatus = async () => {
+    try {
+      await updateOrderStatus(orderId, status, { courier, trackingNo: tracking });
+      setOrder({ ...order, status, tracking, courier });
+      toast.success("주문 상태를 저장했습니다", {
+        description: `${statusOptions.find((item) => item.id === status)?.label} · ${tracking || "송장 미등록"}`,
+      });
+    } catch (error) {
+      toast.error("저장에 실패했습니다", { description: error.message });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="rounded border border-[#E5E8EB] bg-white py-20 text-center text-[12px] text-ink-muted">
+        불러오는 중입니다.
+      </div>
+    );
+  }
 
   if (!order) {
     return (
@@ -63,7 +96,7 @@ function AdminOrderDetail() {
             </div>
             <ul className="divide-y divide-[#F7F6F3]">
               {order.items.map((item) => (
-                <li key={`${item.productId}-${item.option}`} className="flex items-center gap-3 py-3">
+                <li key={item.id || `${item.productId}-${item.option}`} className="flex items-center gap-3 py-3">
                   <div className="h-14 w-12 overflow-hidden rounded bg-hanji">
                     <img src={item.image} alt="" className="h-full w-full object-cover" />
                   </div>
@@ -144,7 +177,7 @@ function AdminOrderDetail() {
 
             <button
               type="button"
-              onClick={() => toast.success("주문 상태를 저장했습니다", { description: `${statusOptions.find((item) => item.id === status)?.label} · ${tracking || "송장 미등록"}` })}
+              onClick={saveStatus}
               className="mt-4 w-full rounded bg-brand py-2.5 text-[11.5px] text-hanji transition hover:bg-crimson"
             >
               저장
