@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import MySection from "@/components/mypage/MySection";
+import { createClaim, fetchClaims } from "@/lib/api/orders";
 import { useShop } from "@/lib/shopStore";
 
 export const Route = createFileRoute("/_shop/mypage/claims")({
@@ -14,16 +15,46 @@ const claimTypes = [
   { id: "return", label: "반품 신청" },
 ];
 
+const claimStatus = {
+  requested: "접수",
+  approved: "승인",
+  rejected: "반려",
+  completed: "처리완료",
+};
+
+const claimTypeLabel = { cancel: "취소", exchange: "교환", return: "반품" };
+
 function ClaimsPage() {
-  const { orders } = useShop();
+  const { orders, user } = useShop();
   const eligible = orders.filter((order) => !["cancelled", "refunded"].includes(order.status));
   const [form, setForm] = useState({ orderId: "", type: "cancel", reason: "" });
+  const [claims, setClaims] = useState([]);
 
-  const submit = () => {
+  const load = useCallback(async () => {
+    if (!user) return;
+    try {
+      setClaims(await fetchClaims(user.id));
+    } catch {
+      setClaims([]);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const submit = async () => {
+    if (!user) return toast.error("로그인 후 이용할 수 있습니다");
     if (!form.orderId) return toast.error("주문을 선택해 주세요");
     if (!form.reason.trim()) return toast.error("사유를 입력해 주세요");
-    toast.success("접수되었습니다", { description: "확인 후 순차적으로 안내드립니다." });
-    setForm({ orderId: "", type: "cancel", reason: "" });
+    try {
+      await createClaim({ orderId: form.orderId, userId: user.id, type: form.type, reason: form.reason });
+      await load();
+      setForm({ orderId: "", type: "cancel", reason: "" });
+      toast.success("접수되었습니다", { description: "확인 후 순차적으로 안내드립니다." });
+    } catch (error) {
+      toast.error("접수에 실패했습니다", { description: error.message });
+    }
   };
 
   return (
@@ -43,7 +74,7 @@ function ClaimsPage() {
               <option value="">주문을 선택해 주세요</option>
               {eligible.map((order) => (
                 <option key={order.id} value={order.id}>
-                  {order.orderNo} · {order.items[0].name}
+                  {order.orderNo} · {order.items[0]?.name || "주문"}
                 </option>
               ))}
             </select>
@@ -95,19 +126,17 @@ function ClaimsPage() {
 
       <MySection title="접수 내역" description="최근 접수한 취소·반품 요청입니다.">
         <ul className="divide-y divide-line text-[12px]">
-          {[
-            { id: "cl01", date: "2026-11-18", order: "20261115-0231", type: "반품", status: "처리완료" },
-            { id: "cl02", date: "2026-10-02", order: "20260930-0188", type: "교환", status: "처리완료" },
-          ].map((claim) => (
+          {claims.length === 0 && <li className="py-4 text-ink-muted">접수 내역이 없습니다.</li>}
+          {claims.map((claim) => (
             <li key={claim.id} className="flex items-center justify-between py-3">
               <div>
                 <p className="text-ink">
-                  {claim.type} · {claim.order}
+                  {claimTypeLabel[claim.type]} · {String(claim.created_at).slice(0, 10)}
                 </p>
-                <p className="mt-0.5 text-[10.5px] text-ink-muted">{claim.date}</p>
+                <p className="mt-0.5 text-[10.5px] text-ink-muted">{claim.reason}</p>
               </div>
               <span className="border border-line px-2 py-0.5 text-[10px] text-ink-muted">
-                {claim.status}
+                {claimStatus[claim.status] || claim.status}
               </span>
             </li>
           ))}
