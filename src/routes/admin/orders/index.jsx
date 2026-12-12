@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Search } from "lucide-react";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { orders } from "@/lib/content";
+import { fetchAllClaims, fetchAllOrders, updateClaimStatus } from "@/lib/api/orders";
+import { toast } from "sonner";
 import { statusMeta, won } from "@/lib/format";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/orders/")({
   component: AdminOrdersPage,
@@ -22,6 +24,23 @@ const tabs = [
 function AdminOrdersPage() {
   const [tab, setTab] = useState("all");
   const [keyword, setKeyword] = useState("");
+  const { data: orders, reload: reloadOrders } = useAsyncData(fetchAllOrders, {
+    initial: [],
+    errorMessage: "주문을 불러오지 못했습니다",
+  });
+  const { data: claims, setData: setClaims } = useAsyncData(fetchAllClaims, { initial: [] });
+
+  const decideClaim = async (id, status) => {
+    try {
+      await updateClaimStatus(id, status);
+      setClaims((prev) => prev.map((claim) => (claim.id === id ? { ...claim, status } : claim)));
+      // 취소 승인은 주문 상태도 바꾸므로 목록을 다시 읽습니다.
+      await reloadOrders();
+      toast.success(status === "approved" ? "신청을 승인했습니다" : "신청을 거절했습니다");
+    } catch (error) {
+      toast.error("처리하지 못했습니다", { description: error.message });
+    }
+  };
 
   const list = orders.filter((order) => {
     if (tab !== "all" && order.status !== tab) return false;
@@ -90,7 +109,7 @@ function AdminOrdersPage() {
                     <td className="py-3 text-ink-muted">{order.date}</td>
                     <td className="py-3 text-ink-soft">{order.member}</td>
                     <td className="max-w-[200px] truncate py-3 text-ink-soft">
-                      {order.items[0].name}
+                      {order.items[0]?.name || "상품 정보 없음"}
                       {order.items.length > 1 && ` 외 ${order.items.length - 1}건`}
                     </td>
                     <td className="py-3 text-right text-ink">{won(total(order))}</td>
@@ -127,6 +146,46 @@ function AdminOrdersPage() {
           <span>1 / 1 페이지</span>
         </div>
       </div>
+
+      <section className="mt-4 rounded border border-[#E5E8EB] bg-white">
+        <h2 className="border-b border-[#F0EEE9] px-4 py-3 text-[12px] font-medium text-ink">
+          취소·교환·반품 신청
+        </h2>
+        {claims.length === 0 ? (
+          <p className="py-10 text-center text-[11px] text-ink-muted">접수된 신청이 없습니다.</p>
+        ) : (
+          <ul className="divide-y divide-[#F7F6F3]">
+            {claims.map((claim) => (
+              <li key={claim.id} className="flex flex-wrap items-center gap-3 px-4 py-3 text-[11px]">
+                <span className="text-ink">{claim.orderNo || "주문번호 없음"}</span>
+                <span className="text-ink-muted">{claim.type === "cancel" ? "취소" : claim.type === "exchange" ? "교환" : "반품"}</span>
+                <span className="min-w-0 flex-1 truncate text-ink-soft">{claim.reason}</span>
+                <span className="text-ink-muted">
+                  {claim.status === "requested" ? "대기" : claim.status === "approved" ? "승인" : claim.status === "completed" ? "완료" : "거절"}
+                </span>
+                {claim.status === "requested" && (
+                  <span className="flex gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => decideClaim(claim.id, "approved")}
+                      className="rounded border border-brand/40 px-2 py-1 text-[10px] text-brand hover:bg-brand-light"
+                    >
+                      승인
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => decideClaim(claim.id, "rejected")}
+                      className="rounded border border-[#E5E8EB] px-2 py-1 text-[10px] text-ink-muted hover:border-crimson hover:text-crimson"
+                    >
+                      거절
+                    </button>
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }
