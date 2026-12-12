@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Eye, EyeOff, Pencil, Trash2 } from "lucide-react";
+import { Eye, EyeOff, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
-import { faqs, inquiries, notices, reviews } from "@/lib/content";
+import { answerInquiry, deleteNotice, setReviewPublished } from "@/lib/api/admin";
+import { fetchAllInquiries, fetchAllReviews, fetchFaqs, fetchNotices } from "@/lib/api/content";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/boards")({
   component: AdminBoardsPage,
@@ -18,10 +20,57 @@ const tabs = [
 
 function AdminBoardsPage() {
   const [tab, setTab] = useState("notice");
-  const [noticeList, setNoticeList] = useState(notices);
-  const [inquiryList, setInquiryList] = useState(inquiries);
   const [replyFor, setReplyFor] = useState(null);
   const [reply, setReply] = useState("");
+
+  const { data: noticeList, setData: setNotices } = useAsyncData(fetchNotices, {
+    initial: [],
+    errorMessage: "공지사항을 불러오지 못했습니다",
+  });
+  const { data: faqList } = useAsyncData(fetchFaqs, { initial: [], errorMessage: "FAQ를 불러오지 못했습니다" });
+  const { data: inquiryList, setData: setInquiries } = useAsyncData(fetchAllInquiries, {
+    initial: [],
+    errorMessage: "문의를 불러오지 못했습니다",
+  });
+  const { data: reviewList, reload: reloadReviews } = useAsyncData(fetchAllReviews, {
+    initial: [],
+    errorMessage: "후기를 불러오지 못했습니다",
+  });
+
+  const removeNotice = async (id) => {
+    try {
+      await deleteNotice(id);
+      setNotices((prev) => prev.filter((item) => item.id !== id));
+      toast.success("공지사항을 삭제했습니다");
+    } catch (error) {
+      toast.error("삭제에 실패했습니다", { description: error.message });
+    }
+  };
+
+  const submitReply = async (id) => {
+    try {
+      await answerInquiry(id, reply);
+      setInquiries((prev) =>
+        prev.map((item) =>
+          item.id === id ? { ...item, answer: reply, status: reply ? "answered" : "waiting" } : item
+        )
+      );
+      setReplyFor(null);
+      toast.success("답변을 등록했습니다");
+    } catch (error) {
+      toast.error("답변 등록에 실패했습니다", { description: error.message });
+    }
+  };
+
+  const toggleReview = async (review) => {
+    try {
+      await setReviewPublished(review.id, !review.published);
+      await reloadReviews();
+      toast.success(review.published ? "후기를 숨겼습니다" : "후기를 노출했습니다");
+    } catch (error) {
+      toast.error("변경에 실패했습니다", { description: error.message });
+    }
+  };
 
   return (
     <div>
@@ -45,13 +94,6 @@ function AdminBoardsPage() {
               {item.label}
             </button>
           ))}
-          <button
-            type="button"
-            onClick={() => toast.success("새 글 작성 화면은 데모에서 제공되지 않습니다", { description: "목록 관리 기능을 확인해 보세요." })}
-            className="ml-auto rounded border border-[#E5E8EB] px-3 py-1.5 text-[11px] text-ink-soft hover:border-ink"
-          >
-            새 글 작성
-          </button>
         </div>
 
         <div className="overflow-x-auto">
@@ -74,16 +116,10 @@ function AdminBoardsPage() {
                     <td className="py-3 text-ink-muted">{notice.date}</td>
                     <td className="py-3 text-right text-ink-muted">{notice.views}</td>
                     <td className="px-4 py-3">
-                      <div className="flex justify-end gap-2">
-                        <button type="button" onClick={() => toast.success("수정 화면은 데모입니다")} aria-label="수정" className="text-ink-muted hover:text-ink">
-                          <Pencil size={13} />
-                        </button>
+                      <div className="flex justify-end">
                         <button
                           type="button"
-                          onClick={() => {
-                            setNoticeList((prev) => prev.filter((item) => item.id !== notice.id));
-                            toast.success("공지사항을 삭제했습니다");
-                          }}
+                          onClick={() => removeNotice(notice.id)}
                           aria-label="삭제"
                           className="text-ink-muted hover:text-crimson"
                         >
@@ -99,7 +135,7 @@ function AdminBoardsPage() {
 
           {tab === "faq" && (
             <ul className="divide-y divide-[#F7F6F3]">
-              {faqs.map((faq) => (
+              {faqList.map((faq) => (
                 <li key={faq.id} className="flex items-start gap-3 px-4 py-3">
                   <span className="mt-0.5 rounded border border-[#E5E8EB] px-1.5 py-0.5 text-[9.5px] text-ink-muted">
                     {faq.category}
@@ -108,9 +144,6 @@ function AdminBoardsPage() {
                     <p className="text-[11.5px] text-ink">{faq.q}</p>
                     <p className="mt-1 line-clamp-1 text-[10.5px] text-ink-muted">{faq.a}</p>
                   </div>
-                  <button type="button" onClick={() => toast.success("FAQ 수정 화면은 데모입니다")} aria-label="수정" className="text-ink-muted hover:text-ink">
-                    <Pencil size={13} />
-                  </button>
                 </li>
               ))}
             </ul>
@@ -171,15 +204,7 @@ function AdminBoardsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => {
-                            setInquiryList((prev) =>
-                              prev.map((item) =>
-                                item.id === inquiry.id ? { ...item, answer: reply, status: "answered" } : item
-                              )
-                            );
-                            setReplyFor(null);
-                            toast.success("답변을 등록했습니다");
-                          }}
+                          onClick={() => submitReply(inquiry.id)}
                           className="rounded bg-brand px-3 py-1 text-[10px] text-hanji"
                         >
                           등록
@@ -194,7 +219,7 @@ function AdminBoardsPage() {
 
           {tab === "review" && (
             <ul className="divide-y divide-[#F7F6F3]">
-              {reviews.map((review) => (
+              {reviewList.map((review) => (
                 <li key={review.id} className="flex items-start gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
                     <p className="text-[11.5px] text-ink">{review.title}</p>
@@ -204,19 +229,11 @@ function AdminBoardsPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => toast.success("후기를 숨김 처리했습니다")}
-                    aria-label="숨김"
+                    onClick={() => toggleReview(review)}
+                    aria-label={review.published ? "숨김" : "노출"}
                     className="text-ink-muted hover:text-ink"
                   >
-                    <EyeOff size={13} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => toast.success("후기를 노출 처리했습니다")}
-                    aria-label="노출"
-                    className="text-ink-muted hover:text-ink"
-                  >
-                    <Eye size={13} />
+                    {review.published ? <Eye size={13} /> : <EyeOff size={13} />}
                   </button>
                 </li>
               ))}
