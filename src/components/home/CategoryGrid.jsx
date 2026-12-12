@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Image } from "@/components/ui/image";
-import { categories } from "@/lib/catalog";
-
-export default function CategoryGrid() {
+export default function CategoryGrid({ categories = [] }) {
+  if (!categories.length) return null;
   return (
     <section className="container-page pt-8 lg:pt-10">
-      <div className="grid grid-cols-4 gap-y-5 sm:grid-cols-6 lg:grid-cols-12">
+      <div className="grid grid-cols-4 gap-y-5 sm:grid-cols-6 lg:grid-cols-7">
         {categories.map((category) => (
           <Link
             key={category.slug}
