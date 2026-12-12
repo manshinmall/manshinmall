@@ -2,17 +2,20 @@ import { useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Lock, PenLine, Search } from "lucide-react";
 import SupportShell from "@/components/support/SupportShell";
-import { inquiries } from "@/lib/content";
+import { fetchInquiries } from "@/lib/api/content";
 
 export const Route = createFileRoute("/_shop/support/inquiries")({
   head: () => ({ meta: [{ title: "상품 문의 | 만신몰" }] }),
+  loader: () => fetchInquiries(),
   component: InquiriesPage,
 });
 
 function InquiriesPage() {
+  const inquiries = Route.useLoaderData();
   const [keyword, setKeyword] = useState("");
+  const term = keyword.trim();
   const list = inquiries.filter(
-    (inquiry) => inquiry.title.includes(keyword.trim()) || inquiry.productName.includes(keyword.trim())
+    (inquiry) => inquiry.title.includes(term) || (inquiry.productName || "").includes(term)
   );
 
   return (
@@ -49,6 +52,11 @@ function InquiriesPage() {
           <span className="text-right">상태</span>
         </div>
         <ul>
+          {list.length === 0 && (
+            <li className="border-b border-line py-16 text-center text-[12px] text-ink-muted">
+              등록된 문의가 없습니다. 첫 문의를 남겨주세요.
+            </li>
+          )}
           {list.map((inquiry) => (
             <li key={inquiry.id} className="border-b border-line">
               <Link
