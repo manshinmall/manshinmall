@@ -49,6 +49,7 @@ function SignupPage() {
         password: form.password,
         name: form.name.trim(),
         phone: form.phone.trim(),
+        marketing: form.agreeMarketing,
         zipcode: form.zip.trim(),
         address1: form.address.trim(),
         address2: form.addressDetail.trim(),
