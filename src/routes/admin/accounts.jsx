@@ -3,6 +3,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import AdminPageHeader from "@/components/admin/AdminPageHeader";
+import { fetchMembers } from "@/lib/api/member";
+import { useAsyncData } from "@/lib/useAsyncData";
 
 export const Route = createFileRoute("/admin/accounts")({
   component: AdminAccountsPage,
@@ -10,32 +12,32 @@ export const Route = createFileRoute("/admin/accounts")({
 
 const permissions = ["상품", "주문", "회원", "게시판", "프로모션", "설정"];
 
-const seedAccounts = [
-  { id: "ad1", name: "김신명", username: "admin", role: "최고 관리자", perms: permissions, lastLogin: "2026-12-06 09:12" },
-  { id: "ad2", name: "박정우", username: "manager01", role: "운영 관리자", perms: ["상품", "주문", "회원"], lastLogin: "2026-12-05 18:40" },
-  { id: "ad3", name: "이수진", username: "cs01", role: "고객센터", perms: ["주문", "게시판"], lastLogin: "2026-12-06 08:05" },
-];
-
 function AdminAccountsPage() {
-  const [accounts, setAccounts] = useState(seedAccounts);
+  const { data: accounts } = useAsyncData(
+    () =>
+      fetchMembers().then((list) =>
+        list
+          .filter((member) => member.role === "admin")
+          .map((member) => ({
+            id: member.id,
+            name: member.name || member.username,
+            username: member.username,
+            role: "최고 관리자",
+            lastLogin: member.joined || "-",
+            perms: permissions,
+          }))
+      ),
+    { initial: [], errorMessage: "관리자 계정을 불러오지 못했습니다" }
+  );
   const [form, setForm] = useState({ name: "", username: "", role: "운영 관리자" });
   const [selectedPerms, setSelectedPerms] = useState(["상품", "주문"]);
 
+  // 관리자 초대는 인증 계정 생성이 필요해 브라우저에서 처리할 수 없습니다.
   const add = () => {
     if (!form.name.trim() || !form.username.trim()) return toast.error("이름과 아이디를 입력해 주세요");
-    setAccounts((prev) => [
-      ...prev,
-      {
-        id: `ad${Date.now()}`,
-        name: form.name,
-        username: form.username,
-        role: form.role,
-        perms: selectedPerms,
-        lastLogin: "-",
-      },
-    ]);
-    setForm({ name: "", username: "", role: "운영 관리자" });
-    toast.success("관리자 계정을 추가했습니다");
+    toast.error("관리자 계정 추가는 서버 권한이 필요합니다", {
+      description: "Supabase 대시보드에서 계정을 만든 뒤 role을 admin으로 바꿔 주세요.",
+    });
   };
 
   return (
@@ -73,11 +75,11 @@ function AdminAccountsPage() {
                   ))}
                   <button
                     type="button"
-                    onClick={() => {
-                      if (account.username === "admin") return toast.error("최고 관리자는 삭제할 수 없습니다");
-                      setAccounts((prev) => prev.filter((item) => item.id !== account.id));
-                      toast.success("관리자 계정을 삭제했습니다");
-                    }}
+                    onClick={() =>
+                      toast.error("관리자 권한 해제는 서버 권한이 필요합니다", {
+                        description: "Supabase에서 해당 계정의 role을 user로 바꿔 주세요.",
+                      })
+                    }
                     aria-label="삭제"
                     className="ml-2 text-ink-muted hover:text-crimson"
                   >
