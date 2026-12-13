@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, PackageCheck, RotateCcw, ShoppingBag, Star } from "lucide-react";
+import { Heart, PackageCheck, Printer, RotateCcw, ShoppingBag, Star } from "lucide-react";
 import { toast } from "sonner";
 import QuantityStepper from "@/components/shop/QuantityStepper";
 import { discountRate, won } from "@/lib/format";
@@ -116,6 +116,33 @@ export default function ProductPurchasePanel({ product }) {
           </div>
         ))}
       </div>
+
+      {product.cat === "tanghwa" && (
+        <div className="mt-6 rounded-2xl border border-brand/30 bg-brand-pale px-4 py-3.5">
+          <p className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink">
+            <Printer size={14} className="text-brand" />
+            이 그림을 다른 크기로 출력할 수도 있습니다
+          </p>
+          <p className="mt-1 text-[11.5px] leading-relaxed text-ink-soft">
+            완성작은 검수 후 발송하고, 원하는 크기·재질로 출력하려면 출력 주문을 이용해 주세요.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              to="/tanghwa/print"
+              search={{ product: product.id }}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2.5 text-[11.5px] font-bold text-white transition hover:bg-brand-dark"
+            >
+              <Printer size={13} /> 이 그림 출력 주문
+            </Link>
+            <Link
+              to="/tanghwa/custom"
+              className="inline-flex items-center rounded-lg border border-brand/30 bg-white px-3.5 py-2.5 text-[11.5px] font-bold text-brand transition hover:bg-brand-light"
+            >
+              주문제작 상담
+            </Link>
+          </div>
+        </div>
+      )}
 
       {product.stock <= 0 ? (
         <p className="mt-5 border border-line bg-hanji-soft px-4 py-3 text-[12px] text-crimson">

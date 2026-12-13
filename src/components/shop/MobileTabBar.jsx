@@ -1,10 +1,10 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Heart, Home, LayoutGrid, Search, User } from "lucide-react";
+import { Heart, Home, Printer, Search, User } from "lucide-react";
 import { useShop } from "@/lib/shopStore";
 
 const tabs = [
   { label: "홈", to: "/", icon: Home },
-  { label: "카테고리", to: "/products", icon: LayoutGrid },
+  { label: "탱화", to: "/tanghwa", icon: Printer },
   { label: "검색", to: "/search", icon: Search },
   { label: "위시", to: "/mypage/wishlist", icon: Heart },
   { label: "마이", to: "/mypage", icon: User },

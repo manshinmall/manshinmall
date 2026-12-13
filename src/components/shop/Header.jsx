@@ -153,24 +153,23 @@ export default function Header({ settings, categories = [] }) {
             </nav>
             <div className="ml-auto flex shrink-0 items-center gap-1 text-[12.5px]">
               <Link
-                to="/products"
-                search={{ sort: "best" }}
+                to="/tanghwa"
                 className="rounded-lg px-2.5 py-1.5 font-semibold text-brand transition hover:bg-brand-light"
               >
-                베스트
+                탱화 출력
+              </Link>
+              <Link
+                to="/tanghwa/custom"
+                className="rounded-lg px-2.5 py-1.5 text-ink-soft transition hover:bg-hanji-soft"
+              >
+                주문제작
               </Link>
               <Link
                 to="/products"
-                search={{ sort: "new" }}
+                search={{ sort: "best" }}
                 className="rounded-lg px-2.5 py-1.5 text-ink-soft transition hover:bg-hanji-soft"
               >
-                신상품
-              </Link>
-              <Link
-                to="/support/notices"
-                className="rounded-lg px-2.5 py-1.5 text-ink-soft transition hover:bg-hanji-soft"
-              >
-                기획전
+                베스트
               </Link>
             </div>
           </div>
@@ -259,6 +258,22 @@ export default function Header({ settings, categories = [] }) {
                 </div>
               ))}
             </nav>
+            <div className="mb-5 grid grid-cols-2 gap-2">
+              <Link
+                to="/tanghwa/print"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl bg-brand py-3 text-center text-[12.5px] font-semibold text-white"
+              >
+                탱화 출력 주문
+              </Link>
+              <Link
+                to="/tanghwa/custom"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl border border-line py-3 text-center text-[12.5px] font-semibold text-ink"
+              >
+                주문제작 상담
+              </Link>
+            </div>
             <div className="mt-5 grid grid-cols-2 gap-2">
               <Link
                 to={user ? "/mypage" : "/login"}

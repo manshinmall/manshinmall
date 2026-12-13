@@ -3,6 +3,7 @@ import { fetchCatalog } from "@/lib/api/products";
 import { fetchBanners, fetchHomeSections, fetchNotices, fetchReviews } from "@/lib/api/content";
 import { pickProducts } from "@/lib/productSort";
 import HeroSlider from "@/components/home/HeroSlider";
+import TanghwaHero from "@/components/home/TanghwaHero";
 import CategoryGrid from "@/components/home/CategoryGrid";
 import BenefitStrip from "@/components/home/BenefitStrip";
 import ProductRail from "@/components/home/ProductRail";
@@ -16,11 +17,11 @@ import NoticeSection from "@/components/home/NoticeSection";
 export const Route = createFileRoute("/_shop/")({
   head: () => ({
     meta: [
-      { title: "만신몰 | 신명을 잇는 제구의 집" },
+      { title: "만신몰 | 탱화 출력 전문점" },
       {
         name: "description",
         content:
-          "무복·무구 부채·방울·제기·부적 재료까지. 의례의 전통을 그대로 지키는 무속용품 전문 만신몰.",
+          "만신몰은 탱화 출력 전문점입니다. 원하는 탱화를 원하는 크기로 출력해 드립니다. 완성작 구매와 주문제작 상담까지, 탱화가 주력인 무속용품 전문 만신몰.",
       },
     ],
   }),
@@ -43,6 +44,7 @@ function HomePage() {
 
   const mainBanners = banners.filter((banner) => banner.placement === "main_top");
 
+  const tanghwaBest = pickProducts(products.filter((product) => product.cat === "tanghwa"), "best", 4);
   const best = pickProducts(products, "best", 8);
   const newArrivals = pickProducts(products, "new", 4);
   const recommendedPool = products.filter((product) => product.recommended);
@@ -55,9 +57,18 @@ function HomePage() {
 
   return (
     <>
+      <TanghwaHero />
       <HeroSlider banners={mainBanners} />
       <CategoryGrid categories={categories} />
       <BenefitStrip />
+      <ProductRail
+        eyebrow="완성작 탱화"
+        title="바로 구매하는 완성작 탱화"
+        desc="채색을 마친 완성작 탱화입니다. 같은 그림을 다른 크기로 출력하고 싶으면 탱화 출력 주문을 이용해 주세요."
+        items={tanghwaBest}
+        link="/products?category=tanghwa"
+        ranked
+      />
       {visible("best") && (
         <ProductRail
           eyebrow="베스트"

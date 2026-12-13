@@ -21,7 +21,7 @@ export const IMAGES = IMG;
 export const SHOP = {
   name: "만신몰",
   nameEn: "MANSHINMALL",
-  tagline: "신명을 잇는 제구의 집",
+  tagline: "탱화 출력 전문점",
   phone: "02-1234-5678",
   phoneHours: "평일 10:00 - 17:00 (점심 12:00 - 13:00)",
   email: "help@sinmyeongdang.kr",

@@ -8,6 +8,7 @@ const groups = [
     items: [
       { label: "마이페이지", to: "/mypage" },
       { label: "주문 내역", to: "/mypage/orders" },
+      { label: "탱화 주문 내역", to: "/mypage/tanghwa" },
       { label: "배송 조회", to: "/mypage/tracking" },
       { label: "취소·반품 신청", to: "/mypage/claims" },
       { label: "장바구니", to: "/cart" },

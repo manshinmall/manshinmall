@@ -9,7 +9,8 @@ Supabase SQL Editor에서 **아래 순서대로** 실행합니다. 모든 파일
 | 3 | `seed.sql` / `seed-shop.sql` | 예시 상품·게시글 |
 | 4 | `patch-*.sql` | 기능 패치 (주문 저장, 관리자 화면, 카테고리, 적립금, 비회원 조회 등) |
 | 5 | `patch-security.sql` | 보안 패치 |
-| 6 | `patch-final.sql` | **결제·재고·쿠폰·후기 최종 규칙. 항상 마지막에 실행** |
+| 6 | `patch-final.sql` | **결제·재고·쿠폰·후기 최종 규칙** |
+| 7 | `patch-tanghwa.sql` | **탱화 출력·주문제작. 항상 마지막에 실행** (완성작 상품, `tanghwa_orders`, `tanghwa-files` 버킷) |
 
 ## 주문 처리 흐름 (`patch-final.sql`)
 

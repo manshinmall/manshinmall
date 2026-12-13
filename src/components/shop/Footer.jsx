@@ -36,8 +36,7 @@ export default function Footer({ settings, categories = [] }) {
           <p className="text-[19px] font-extrabold tracking-[-0.05em] text-ink">{shop.name}</p>
           <p className="mt-1 text-[9px] font-medium tracking-[0.24em] text-ink-muted">{shop.nameEn}</p>
           <p className="mt-4 max-w-xs text-[12.5px] leading-relaxed text-ink-muted">
-            의례의 전통을 그대로 지킵니다. 무복과 무구, 제기와 부적 재료를 장인의 손끝에서
-            준비합니다.
+            탱화 출력 전문점 만신몰입니다. 탱화 출력과 주문제작을 주력으로 하고, 무복·무구·제기·부적 재료도 함께 준비합니다.
           </p>
           <div className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-3.5 py-2.5">
             <span className="text-[11.5px] font-semibold text-brand">고객센터</span>
@@ -49,6 +48,11 @@ export default function Footer({ settings, categories = [] }) {
         <div>
           <p className="text-[12px] font-bold text-ink">쇼핑</p>
           <ul className="mt-3.5 space-y-2 text-[12.5px] text-ink-muted">
+            <li>
+              <Link to="/tanghwa" className="font-semibold text-brand transition hover:text-brand-dark">
+                탱화 출력·주문제작
+              </Link>
+            </li>
             <li>
               <Link to="/products" className="transition hover:text-brand">
                 전체 상품
